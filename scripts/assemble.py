@@ -171,7 +171,7 @@ def build(course):
 <h2 id="resources">课程资源与复习</h2>
 <ul><li><a href="Tutorials/index.html#exam-review">样卷复习</a> · 按题型回到相关讲次，练习怎样把条件概率合成一个结果。</li>
 <li><a href="Project/index.html#paper-presentation">第 11–13 周小组论文展示</a> · 查看讲解时长和问答安排，练习怎样用论文里的结果支持一句结论。</li>
-<li><a href="Project/index.html#paper-presentation">公开作品：QLoRA 论文讲解</a> · 用动画看低秩适配与 4-bit 量化。</li></ul>
+<li><a href="Project/index.html#qlora-presentation">课程作品：QLoRA 论文讲解</a> · 看原演讲，再用两个小算例理解低秩适配和 4-bit 量化。</li></ul>
 <h2 id="course-materials">课件下载</h2>
 <p>下载各讲课件。<a href="Assignment/index.html#assignment-1">作业题面</a>、<a href="Project/index.html#paper-presentation">项目说明</a>和<a href="Tutorials/index.html">实操资料</a>在对应目录。</p>
 <ul><li><a href="Lecture/materials/course-introduction.pdf">课程导读（联系方式页未公开）（PDF）</a></li><li><a href="Lecture/materials/lecture-01.pdf">第 1 讲 · Perception and Generation（PDF）</a></li><li><a href="Lecture/materials/lecture-02.pdf">第 2 讲 · Probability Distributions（PDF）</a></li><li><a href="Lecture/materials/lecture-03.pdf">第 3 讲 · Autoregressive Models（PDF）</a></li><li><a href="Lecture/materials/lecture-04.pdf">第 4 讲 · Large Language Model Foundations（PDF）</a></li><li><a href="Lecture/materials/lecture-05.pdf">第 5 讲 · Generative Adversarial Networks（PDF）</a></li><li><a href="Lecture/materials/lecture-06.pdf">第 6 讲 · Variational Autoencoders（PDF）</a></li><li><a href="Lecture/materials/lecture-07.pdf">第 7 讲 · Diffusion Models（移除访问权限不明的链接页）（PDF）</a></li><li><a href="Lecture/materials/lecture-08-09.pdf">第 8–9 讲 · 3D Vision and AI Agents（PDF）</a></li><li><a href="Lecture/materials/lecture-10.pdf">第 10 讲 · VLM &amp; VLA（PDF）</a></li></ul>
