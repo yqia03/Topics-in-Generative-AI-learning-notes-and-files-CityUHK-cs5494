@@ -1,5 +1,6 @@
-"""Publish an allowlisted snapshot, never the local course materials."""
+"""Publish the public handbook and explicitly allowed course materials."""
 from pathlib import Path
+import json
 import shutil
 import sys
 ROOT=Path(__file__).resolve().parents[1]
@@ -19,4 +20,18 @@ for folder,exts in {
         target=OUT/source.relative_to(ROOT)
         target.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(source,target)
+allowed = json.loads((ROOT/'materials.json').read_text())
+if len(set(allowed)) != len(allowed):
+    raise SystemExit('Duplicate material in published allowlist.')
+for relative in allowed:
+    source=ROOT/relative
+    parts=Path(relative).parts
+    if (len(parts)!=3 or parts[0] not in {'Lecture','Assignment','Project','Tutorials'} or
+        parts[1]!='materials' or source.suffix!='.pdf' or
+        not source.resolve().is_relative_to(ROOT/parts[0]) or source.is_symlink() or
+        not source.is_file() or not source.read_bytes().startswith(b'%PDF-')):
+        raise SystemExit(f'Invalid public material: {relative}')
+    target=OUT/relative
+    target.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(source,target)
 (OUT/'.nojekyll').touch()

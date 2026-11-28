@@ -153,7 +153,7 @@ def build(course):
                     p,_,t,_=compiled[at]
                     neighbors.append(f'<a href="{relative(path,p)}">{label2}：{esc(t)}</a>')
             foot=f'<nav class="sequence" aria-label="相邻章节">{"".join(neighbors)}</nav>'
-            intro=f'<p class="intro">{esc(desc)}</p><p class="source">课堂原文件、图示与转录不在公开版本提供。<a href="{CANVAS}/files">Canvas 课程资料</a>（需学校账号）。</p>'
+            intro=f'<p class="intro">{esc(desc)}</p><p class="source">获准分享的课件见手册首页；课堂转录和私人提交未公开。<a href="{CANVAS}/files">Canvas 课程资料</a>（需学校账号）。</p>'
             write(path,wrap(path,title,intro+nav+'<article class="textbook-body">'+body+'</article>'+foot,anchors,True))
             audit['retained_pages']+=1
     cards=''.join(f'<li><a href="Lecture/{num}/index.html"><span>LECTURE {num}</span><strong>{esc(title)}</strong><small>{esc(desc)}</small></a></li>' for num,_,title,desc in WEEKS)
@@ -163,9 +163,12 @@ def build(course):
 <ul><li><a href="Tutorials/index.html#exam-review">样卷复习</a> · 按题型回到相关讲次，练习怎样把条件概率合成一个结果。</li>
 <li><a href="Project/index.html#paper-presentation">第 11–13 周小组论文展示</a> · 查看讲解时长和问答安排，练习怎样用论文里的结果支持一句结论。</li>
 <li><a href="Project/index.html#paper-presentation">公开作品：QLoRA 论文讲解</a> · 用动画看低秩适配与 4-bit 量化。</li></ul>
+<h2 id="course-materials">课件下载</h2>
+<p>以下为经许可分享的课件副本。部分联系方式和权限不明的链接已移除。<a href="Assignment/index.html#assignment-1">作业题面</a>、<a href="Project/index.html#paper-presentation">项目说明</a>和<a href="Tutorials/index.html">实操资料</a>在对应目录。</p>
+<ul><li><a href="Lecture/materials/course-introduction.pdf">课程导读（联系方式页未公开）（PDF）</a></li><li><a href="Lecture/materials/lecture-01.pdf">第 1 讲 · Perception and Generation（PDF）</a></li><li><a href="Lecture/materials/lecture-02.pdf">第 2 讲 · Probability Distributions（PDF）</a></li><li><a href="Lecture/materials/lecture-03.pdf">第 3 讲 · Autoregressive Models（PDF）</a></li><li><a href="Lecture/materials/lecture-04.pdf">第 4 讲 · Large Language Model Foundations（PDF）</a></li><li><a href="Lecture/materials/lecture-05.pdf">第 5 讲 · Generative Adversarial Networks（PDF）</a></li><li><a href="Lecture/materials/lecture-06.pdf">第 6 讲 · Variational Autoencoders（PDF）</a></li><li><a href="Lecture/materials/lecture-07.pdf">第 7 讲 · Diffusion Models（移除访问权限不明的链接页）（PDF）</a></li><li><a href="Lecture/materials/lecture-08-09.pdf">第 8–9 讲 · 3D Vision and AI Agents（PDF）</a></li><li><a href="Lecture/materials/lecture-10.pdf">第 10 讲 · VLM &amp; VLA（PDF）</a></li></ul>
 <h2 id="lectures">按讲阅读</h2><p><a href="{CANVAS}/files">Canvas Files（需学校账号）</a> 中的讲次课件已核对，覆盖第 1–10 讲。下方将第 8、9 讲合在同一入口。第 11–13 周用于小组论文展示。</p>
 <ul class="lecture-cards">{cards}</ul>'''
-    write('index.html',wrap('index.html','生成式人工智能学习手册',home,[('resources','课程资源与复习'),('lectures','按讲阅读')]))
+    write('index.html',wrap('index.html','生成式人工智能学习手册',home,[('resources','课程资源与复习'),('course-materials','课件下载'),('lectures','按讲阅读')]))
     for section in ['Assignment','Project','Tutorials']:
         config=json.loads((ROOT/section/'page.json').read_text())
         path = f'{section}/index.html'
