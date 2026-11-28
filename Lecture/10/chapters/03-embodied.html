@@ -5,13 +5,13 @@
 <meta name="color-scheme" content="light dark"><title>Vision-Language-Action Models（视觉-语言-动作模型） · CS5494</title>
 <link rel="stylesheet" href="../../../assets/textbook.css"><link rel="stylesheet" href="../../../assets/site.css">
 <script src="../../../assets/search.js" defer></script><script src="../../../assets/app.js" defer></script>
-</head><body><a class="skip-link" href="#main">跳到正文</a>
-<header class="sitebar"><a class="brand" href="../../../index.html">CS<span>5494</span></a>
+<!-- cityu-unified-v1 --><link rel="stylesheet" href="../../../assets/cityu-unified.css"><script defer src="../../../assets/cityu-unified.js"></script></head><body class="u-lesson" data-u-course="5494"><a class="skip-link" href="#main">跳到正文</a>
+<header class="sitebar"><a class="u-brand" href="../../../index.html" aria-label="CS5494 课程首页"><span class="u-mark" aria-hidden="true">CS</span><strong>CS5494</strong><span class="u-brand-label">生成式人工智能</span></a>
 <nav aria-label="站点入口"><a href="../../../index.html">课 程</a><a href="../../../Assignment/index.html">作 业</a><a href="../../../Project/index.html">项 目</a><a href="../../../Tutorials/index.html">实 操</a></nav>
 <div class="controls"><button type="button" data-show="toc">目录</button><button type="button" data-show="search">搜索</button><button type="button" id="theme" aria-label="切换深浅主题">主题</button></div>
-</header>
+<span class="u-progress" aria-hidden="true"><i></i></span></header>
 <dialog id="toc" aria-labelledby="toc-heading"><div class="dialog-top"><h2 id="toc-heading">阅读目录</h2><button data-close type="button">关闭</button></div>
-<h3>本页</h3><ol><li><a href="#embodied">Robot Learning and VLA（机器人学习和视觉-语言-动作模型）</a></li><li><a href="#state-control">Problem Formulation（把实际任务写成观测、动作与目标）</a></li><li><a href="#action-models">Robotic Foundation Models and Action Outputs（机器人基础模型与控制输出）</a></li><li><a href="#world-model">World Models and Adaptation（预测未来与适应新场景）</a></li><li><a href="#review">Review and Source Coverage（复盘与资料覆盖）</a></li></ol><h3>课程</h3><ol><li><a href="../../01/index.html">01 · Perception and Generation（感知与生成）</a></li><li><a href="../../02/index.html">02 · Probability Distributions（概率分布基础）</a></li><li><a href="../../03/index.html">03 · Autoregressive Models（自回归模型）</a></li><li><a href="../../04/index.html">04 · Large Language Model Foundations（大语言模型基础）</a></li><li><a href="../../05/index.html">05 · Generative Adversarial Networks（生成对抗网络）</a></li><li><a href="../../06/index.html">06 · Variational Autoencoders（变分自编码器）</a></li><li><a href="../../07/index.html">07 · Diffusion Models（扩散模型）</a></li><li><a href="../../08-09/index.html">08-09 · 3D Vision and AI Agents（三维视觉与智能体）</a></li><li><a href="../index.html">10 · Large Foundation Models: VLM &amp; VLA（大型基础模型）</a></li></ol></dialog>
+<h3>本页</h3><ol><li><a href="#embodied">Robot Learning and VLA（机器人学习和视觉-语言-动作模型）</a></li><li><a href="#state-control">Problem Formulation（把实际任务写成观测、动作与目标）</a></li><li><a href="#action-models">Robotic Foundation Models and Action Outputs（机器人基础模型与控制输出）</a></li><li><a href="#world-model">World Models and Adaptation（预测未来与适应新场景）</a></li><li><a href="#review">Review and Source Coverage（复盘与资料覆盖）</a></li><li><a href="#learning-checkpoint-case">Observation, Action and Feedback（观测、动作与反馈）</a></li></ol><h3>课程</h3><ol><li><a href="../../01/index.html">01 · Perception and Generation（感知与生成）</a></li><li><a href="../../02/index.html">02 · Probability Distributions（概率分布基础）</a></li><li><a href="../../03/index.html">03 · Autoregressive Models（自回归模型）</a></li><li><a href="../../04/index.html">04 · Large Language Model Foundations（大语言模型基础）</a></li><li><a href="../../05/index.html">05 · Generative Adversarial Networks（生成对抗网络）</a></li><li><a href="../../06/index.html">06 · Variational Autoencoders（变分自编码器）</a></li><li><a href="../../07/index.html">07 · Diffusion Models（扩散模型）</a></li><li><a href="../../08-09/index.html">08-09 · 3D Vision and AI Agents（三维视觉与智能体）</a></li><li><a href="../index.html">10 · Large Foundation Models: VLM &amp; VLA（大型基础模型）</a></li></ol></dialog>
 <dialog id="search" aria-labelledby="search-heading"><div class="dialog-top"><h2 id="search-heading">全文搜索</h2><button data-close type="button">关闭</button></div>
 <label for="query">搜索概念、英文术语或缩写</label><input id="query" type="search" autocomplete="off" placeholder="例如：KV cache、ELBO、对比学习">
 <p id="search-status" role="status">输入后开始搜索</p><ol id="results"></ol></dialog>
@@ -49,6 +49,17 @@
 <div class="table-wrap"><table><caption>沿同一桌面例子选择输出类型</caption><thead><tr><th>我需要模型交付什么？</th><th>本讲侧重点</th><th>要检查什么？</th></tr></thead><tbody><tr><td>最匹配的候选描述</td><td>CLIP 相似度</td><td>提示、候选集与排序</td></tr><tr><td>根据图和问题写答案</td><td>LLaVA、Flamingo</td><td>答案有无来自图像的证据</td></tr><tr><td>杯体的逐像素范围</td><td>SAM、串联分割</td><td>提示、边界、估计分是否可信</td></tr><tr><td>机械臂的短程控制</td><td>VLA 与世界模型</td><td>坐标、闭环任务成功与安全约束</td></tr></tbody></table></div>
 <ul><li>第 1–7 页：范围、基础模型与迁移。</li><li>第 8–38 页：SimCLR、图文目标、线性探针、零样本与限制。</li><li>第 39–66 页：视觉问答、多图上下文、掩膜与串联。</li><li>第 67–93 页：机器人问题、模型与动作、未来预测与适应。第 94 页为结束页。</li></ul>
 <p class="source">取材：本地 <code>CS5494-week10.pdf</code>，以上均为 PDF 页位。未提供本讲的转录、完整代码和评测原始输出；架构与例题用于解释方法，未声明复现论文实验。学校文件及当期课程范围仍以有权访问的 Canvas 为准。</p>
+
+
+<section class="case-review" aria-labelledby="learning-checkpoint-case">
+<h2 id="learning-checkpoint-case">Observation, Action and Feedback（观测、动作与反馈）</h2>
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span> <span>理由：机器人任务需要闭环处理物理状态，不止生成听起来对的文字。</span></div>
+<p>机器人听到“把杯子放在盘中”，先根据相机判断杯的位置，再产生夹爪和末端移动的动作。杯可能被遮挡或执行中滑落，单次识别无法保证成功。</p>
+<div class="worked-example"><p class="callout-title">教学示例</p><p>教学情境：相机里盘子在右，夹爪第一次动作碰到杯缘却没有抓住。下一帧观察到杯仍在桌面，就不应该继续执行“放下”；先停止或重新定位并检查抓取状态。这里仅演示决策接口，不是硬件控制参数。</p></div>
+<p class="memory-cue"><strong>记忆线索：</strong>用下一次观测验证上一次动作，不用流畅描述替代物理成功。</p>
+<div class="checkpoint"><p><strong>理解检查：</strong>如果相机没看到杯底，当前观测和完整环境状态一样吗？</p><details class="answer"><summary>查看解析</summary><p>不一样。隐藏信息仍可能影响抓取；可以调整视角或使用其他传感器获取证据。</p></details></div>
+<p class="source">来源定位：<cite>CS5494-week10.pdf</cite>，原资料第 73–91 页。算例或情境为教学补充。</p>
+</section>
 </article><nav class="sequence" aria-label="相邻章节"><a href="02-vision-language.html">上一章：Vision-Language and Segmentation（视觉语言与分割）</a></nav>
 </main><footer><a href="../../../index.html">课程首页</a> · <a href="https://canvas.cityu.edu.hk/courses/70599">CityUHK Canvas</a> · <a href="https://github.com/yqia03/Topics-in-Generative-AI-learning-notes-and-files-CityUHK-cs5494">GitHub</a></footer>
 </body></html>

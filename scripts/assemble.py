@@ -1,5 +1,6 @@
 """Build the static CS5494 handbook from private local textbook exports."""
 import argparse, html, json, re, posixpath
+from unify_ui import transform
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -190,3 +191,4 @@ if __name__=='__main__':
     parser.add_argument('--course',required=True,type=Path)
     args=parser.parse_args()
     build(args.course.resolve())
+    transform(ROOT, "5494", ROOT / "assets")

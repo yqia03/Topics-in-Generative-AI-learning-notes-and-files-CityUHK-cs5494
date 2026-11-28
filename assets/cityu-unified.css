@@ -1,0 +1,121 @@
+/* CityU learning handbooks: CS5486 reading layout, neutral paper and teal accent. */
+:root {
+  color-scheme:light;
+  --paper:#fff;--surface:#fff;--panel:#f4f5f6;--ink:#20272c;--muted:#535e66;
+  --line:#dce1e4;--accent:#14655b;--accent-soft:#e8f4f1;--example:#f4f5f6;
+  --caution:var(--accent);--caution-soft:var(--accent-soft);--code:#f2f3f4;
+  --radius:8px;--reading-width:48rem;
+  --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+html[data-theme=light] {color-scheme:light}
+html[data-theme=dark],html[data-study-theme=dark] {
+  color-scheme:dark;
+  --paper:#181b1e;--surface:#22262a;--panel:#262b2e;--ink:#eef0f1;--muted:#b4bdc3;
+  --line:#40484e;--accent:#8fd4c6;--accent-soft:#233d38;--example:#282d31;
+  --caution:var(--accent);--caution-soft:var(--accent-soft);--code:#282d31;
+}
+html {scroll-padding-top:90px}
+body {margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);overflow-wrap:anywhere}
+a {color:var(--accent)}
+:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+[hidden] {display:none!important}
+.site-header,.sitebar,.book-bar,.u-header {
+  display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;
+  min-height:72px;border-bottom:1px solid var(--line);background:var(--paper);
+  padding:12px max(24px,calc((100vw - 1480px)/2));gap:16px;
+}
+.site-header-actions,.book-actions,.sitebar .controls,.u-actions {
+  display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;
+}
+.site-header button,.sitebar button,.book-bar button,.u-header button,.u-chip {
+  color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;
+  min-height:40px;padding:6px 12px;font:600 .8rem/1.4 var(--font-body);
+}
+.site-header button:hover,.sitebar button:hover,.book-bar button:hover,.u-header button:hover,.u-chip:hover {
+  background:var(--accent-soft);border-color:var(--accent);
+}
+.u-brand,.site-brand,.sitebar .brand,.book-brand {
+  display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);
+  font-weight:650;font-size:1.02rem;white-space:nowrap;line-height:1.2;
+}
+.u-mark,.site-brand-mark,.book-mark {
+  display:grid;place-items:center;flex:0 0 34px;width:34px;height:37px;color:var(--accent);
+  border:1.5px solid var(--accent);border-radius:3px 8px 8px 3px;background:transparent;
+  font-weight:700;font-size:.73rem;
+}
+.u-home-link {font:600 .81rem/1.4 var(--font-body);text-decoration:none;white-space:nowrap}
+.u-brand-label {margin-left:2px;color:var(--muted);font-weight:500;font-size:.76rem}
+.u-progress {height:3px;background:var(--line);overflow:hidden;position:absolute;left:0;right:0;bottom:-1px;pointer-events:none}
+.u-progress i {display:block;height:100%;width:var(--u-progress,0%);background:var(--accent)}
+.u-doc main,.u-lesson main {width:min(100% - 36px,48rem);max-width:48rem;margin:0 auto;padding:38px 0 64px}
+.u-home main {width:min(100% - 48px,1128px);max-width:1128px;margin:0 auto;padding:38px 0 64px}
+.u-hero {padding:22px 0 38px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.u-hero>.u-kicker {color:var(--accent);letter-spacing:.11em;font-weight:700;font-size:.76rem;margin:0 0 9px}
+.u-hero>h1 {font-size:clamp(2.2rem,6vw,4rem);line-height:1.2;letter-spacing:-.045em;margin:0 0 12px}
+.u-hero p:not(.u-kicker) {max-width:42rem;color:var(--muted)}
+.u-flow {display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.u-chip {display:inline-flex;align-items:center;text-decoration:none}
+.u-primary {background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.u-primary:hover {color:var(--accent)}
+.u-curriculum {scroll-margin-top:90px;margin:0 0 31px}
+.u-curriculum h2 {font-size:1.35rem;margin-bottom:12px;color:var(--ink)}
+.u-grid {list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.u-grid li {display:flex;margin:0;min-width:0}
+.u-card {
+  width:100%;display:flex;flex-direction:column;justify-content:space-between;gap:9px;padding:17px;
+  border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);text-decoration:none;background:var(--surface);
+}
+.u-card:hover {border-color:var(--accent);background:var(--accent-soft)}
+.u-card small {font-size:.71rem;letter-spacing:.09em;color:var(--accent);font-weight:700}
+.u-card strong {font-size:.9rem;line-height:1.55}
+.u-home section,.u-lesson article,.u-doc section {min-width:0}
+.u-lesson .book-header,.u-lesson .chapter-head {border-color:var(--line)}
+.u-lesson :is(h1,h2,h3,h4,summary),.u-doc :is(h1,h2,h3) {color:var(--ink)}
+.u-lesson :is(pre,.math-display,.table-wrap),.u-doc :is(pre,.table-wrap) {max-width:100%;overflow-x:auto}
+.u-lesson :is(img,svg,video),.u-doc img {max-width:100%}
+.u-lesson img,.u-doc img {height:auto}
+.u-lesson :is(.worked-example,.example,.learning-goals,.note,.check,.checkpoint,.callout,.importance,.memory-cue,details) {
+  background:var(--panel);color:var(--ink);border-color:var(--line);
+}
+.u-lesson :is(.rating,.source,figcaption),.u-doc figcaption {color:var(--muted)}
+.u-lesson :is(.importance,.callout,.memory-cue,.check) {border-inline-start-color:var(--accent)}
+.u-lesson :is(.book-header,.reading-header) a,.u-doc a {color:var(--accent)}
+dialog,.u-doc :is(.notice,blockquote) {background:var(--surface);color:var(--ink);border-color:var(--line)}
+dialog::backdrop {background:#161c218f}
+#ln-panel,#toc {margin:0;width:min(440px,92vw);max-width:none;max-height:none;height:100dvh;border-radius:0;inset:0 auto 0 0}
+#ln-panel input,#search input {color:var(--ink);background:var(--paper);border-color:var(--line)}
+#ln-panel button,#ln-panel summary,#toc button,#search button {color:var(--ink);background:var(--surface);border-color:var(--line)}
+#ln-panel [aria-selected=true],#toc [aria-pressed=true] {color:var(--accent);background:var(--accent-soft)}
+.u-tabs {display:flex;gap:9px;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:10px}
+.u-tabs button {flex:1;min-height:44px;font:600 .86rem var(--font-body);border:1px solid var(--line);border-radius:6px}
+.u-doc a[download]:not(.u-chip) {text-underline-offset:3px}
+.u-doc .u-breadcrumb {font-size:.78rem;margin:0 0 12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.u-home .u-legacy-list > li {padding-block:.1rem}
+.u-doc table,.u-lesson table {border-color:var(--line)}
+.u-doc tr:nth-child(even),.u-lesson tr:nth-child(even) {background:var(--panel)}
+.u-doc :is(footer,header),.u-lesson :is(footer,header) {border-color:var(--line)}
+@media(max-width:760px) {
+  .u-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .u-brand-label {display:none}
+}
+@media(max-width:500px) {
+  .u-grid {grid-template-columns:1fr}
+  .sitebar,.book-bar,.u-header {min-height:57px;gap:6px;padding:8px 10px}
+  .sitebar nav[aria-label="站点入口"],.book-actions .u-home-link,.u-actions .u-home-link {display:none}
+  .book-actions,.sitebar .controls,.u-actions {gap:4px}
+  .book-bar button,.sitebar button,.u-header button {padding:5px 7px;font-size:.75rem;min-height:38px}
+  .u-brand,.book-brand,.sitebar .brand {font-size:.88rem;gap:4px}
+  .u-mark,.book-mark {flex-basis:25px;width:25px;height:29px;font-size:.62rem}
+  .u-home main,.u-lesson main,.u-doc main {width:min(100% - 28px,48rem);padding-top:26px}
+}
+@media print {.u-header,.u-progress,.u-flow,.sitebar,.book-bar,.site-header {display:none!important}}
+.u-doc {--paper:#fff}
+[data-theme=dark] .u-doc,[data-study-theme=dark] .u-doc {--paper:#181b1e}
+body.u-doc {background:var(--paper);color:var(--ink);font-size:17px}
+.u-doc :is(.eyebrow,.entry,.related,.links,code),.u-home :is(.guide,.landing-callout) {border-color:var(--line)}
+.u-lesson :is(.worked-example,.callout,.checkpoint,.importance,.memory-cue,pre,code) {background:var(--panel);color:var(--ink);border-color:var(--line)}
+.u-lesson .worked-example .callout-title,.u-lesson .callout-title {color:var(--accent)}
+.u-lesson h1 {font-size:clamp(1.9rem,5vw,2.48rem);line-height:1.38}
+.u-lesson #study-progress {display:none}
+html[data-study-theme=dark] {background:var(--paper)}
+body.u-doc,.u-home,.u-lesson {min-width:0}
