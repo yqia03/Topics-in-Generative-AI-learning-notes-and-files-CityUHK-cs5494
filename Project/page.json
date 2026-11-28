@@ -1,0 +1,4 @@
+{
+  "title": "Project（项目）",
+  "body": "<p class=\"intro\">项目、实验与论文演示属于不同资料类别。以 <a href=\"https://canvas.cityu.edu.hk/courses/70599/assignments\">课程提交入口</a> 和课堂通知为准，不公开私人项目仓库或原始课程结果。</p><h2 id=\"paper-presentation\">Paper Presentation（论文讲解）</h2><p><a href=\"https://yqia03.github.io/qlora-paper-presentation/\">公开 QLoRA 论文讲解网站</a>是独立公开示例；不能据此判断学校收到正式提交。</p><h2 id=\"reproducibility\">Reproducible Experiment（可复现实验的检查点）</h2><ol><li>先冻结比较方法和输入划分。</li><li>保存运行设置：模型版本、软件环境、随机种子、指标。</li><li>在同一批可比较的样本上计算指标，记录完整性与错误类型。</li><li>明确区分代码跑通、结果重算一致和系统收到提交。</li></ol>"
+}

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN" data-root="../../../index.html" data-lesson="1"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CityUHK CS5494 生成式 AI 入门学习教材">
+<meta name="color-scheme" content="light dark"><title>Stable Diffusion Tutorial（稳定扩散教程） · CS5494</title>
+<link rel="stylesheet" href="../../../assets/textbook.css"><link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/search.js" defer></script><script src="../../../assets/app.js" defer></script>
+</head><body><a class="skip-link" href="#main">跳到正文</a>
+<header class="sitebar"><a class="brand" href="../../../index.html">CS<span>5494</span></a>
+<nav aria-label="站点入口"><a href="../../../index.html">课 程</a><a href="../../../Assignment/index.html">作 业</a><a href="../../../Project/index.html">项 目</a><a href="../../../Tutorials/index.html">实 操</a></nav>
+<div class="controls"><button type="button" data-show="toc">目录</button><button type="button" data-show="search">搜索</button><button type="button" id="theme" aria-label="切换深浅主题">主题</button></div>
+</header>
+<dialog id="toc" aria-labelledby="toc-heading"><div class="dialog-top"><h2 id="toc-heading">阅读目录</h2><button data-close type="button">关闭</button></div>
+<h3>本页</h3><ol><li><a href="#stable-diffusion">Stable Diffusion（稳定扩散）</a></li><li><a href="#latent-pipeline">Pipeline Components（流水线组件）</a></li><li><a href="#setup">Setup and Quickstart（环境与快速调用）</a></li><li><a href="#seed">Reproducible Results（可重复结果）</a></li><li><a href="#sampling-controls">Faster Sampling and Classifier-free Guidance（采样速度与无分类器引导）</a></li><li><a href="#multiple-images">Generate Multiple Images（生成多张图像）</a></li><li><a href="#custom-loop">Build Your Own Customized Pipeline（拆解自定义流水线）</a></li><li><a href="#decode-limitations">Decode Latents and Material Limitations（解码与资料限制）</a></li><li><a href="#coverage">Source Coverage（来源覆盖与使用说明）</a></li></ol><h3>课程</h3><ol><li><a href="../../01/index.html">01 · Perception and Generation（感知与生成）</a></li><li><a href="../../02/index.html">02 · Probability Distributions（概率分布基础）</a></li><li><a href="../../03/index.html">03 · Autoregressive Models（自回归模型）</a></li><li><a href="../../04/index.html">04 · Large Language Model Foundations（大语言模型基础）</a></li><li><a href="../../05/index.html">05 · Generative Adversarial Networks（生成对抗网络）</a></li><li><a href="../../06/index.html">06 · Variational Autoencoders（变分自编码器）</a></li><li><a href="../index.html">07 · Diffusion Models（扩散模型）</a></li><li><a href="../../08-09/index.html">08-09 · 3D Vision and AI Agents（三维视觉与智能体）</a></li><li><a href="../../10/index.html">10 · Large Foundation Models: VLM &amp; VLA（大型基础模型）</a></li></ol></dialog>
+<dialog id="search" aria-labelledby="search-heading"><div class="dialog-top"><h2 id="search-heading">全文搜索</h2><button data-close type="button">关闭</button></div>
+<label for="query">搜索概念、英文术语或缩写</label><input id="query" type="search" autocomplete="off" placeholder="例如：KV cache、ELBO、对比学习">
+<p id="search-status" role="status">输入后开始搜索</p><ol id="results"></ol></dialog>
+<noscript><details><summary>课程导航</summary><ol><li><a href="../../01/index.html">01 · Perception and Generation（感知与生成）</a></li><li><a href="../../02/index.html">02 · Probability Distributions（概率分布基础）</a></li><li><a href="../../03/index.html">03 · Autoregressive Models（自回归模型）</a></li><li><a href="../../04/index.html">04 · Large Language Model Foundations（大语言模型基础）</a></li><li><a href="../../05/index.html">05 · Generative Adversarial Networks（生成对抗网络）</a></li><li><a href="../../06/index.html">06 · Variational Autoencoders（变分自编码器）</a></li><li><a href="../index.html">07 · Diffusion Models（扩散模型）</a></li><li><a href="../../08-09/index.html">08-09 · 3D Vision and AI Agents（三维视觉与智能体）</a></li><li><a href="../../10/index.html">10 · Large Foundation Models: VLM &amp; VLA（大型基础模型）</a></li></ol></details></noscript>
+<main id="main" class="reading lesson-content"><p class="badge">CITYUHK · TOPICS IN GENERATIVE AI</p><h1 id="page-title">Stable Diffusion Tutorial（稳定扩散教程）</h1>
+<aside class="progress"><progress id="progress" value="0" max="100" aria-label="阅读进度"></progress><span id="progress-label">0%</span><button id="resume" hidden>继续上次位置</button></aside>
+<p class="intro">从加噪、去噪训练到潜空间扩散。</p><p class="source">课堂原文件、图示与转录不在公开版本提供。<a href="https://canvas.cityu.edu.hk/courses/70599/files">Canvas 课程资料</a>（需学校账号）。</p><details class="chapters"><summary>Lecture 07 · 本讲章节</summary><ol><li><a href="../index.html">Diffusion Models（扩散模型）</a></li><li><a href="02-forward.html">Forward Process（前向过程）</a></li><li><a href="03-reverse.html">Reverse Process, Training &amp; Inference（反向过程、训练与推理）</a></li><li><a href="04-stable-diffusion.html">Stable Diffusion Tutorial（稳定扩散教程）</a></li></ol></details><article class="textbook-body">
+<h2 id="stable-diffusion">Stable Diffusion（稳定扩散）</h2>
+<p class="chapter-guide">本章静态阅读用户提供的 Colab 导出 PDF，没有安装其旧依赖、下载权重、训练模型或运行 GPU 推理。所有运行时间与图像均属于原资料展示，不能当作本次执行结果。代码片段为说明各步作用，历史 API 不承诺与当前安装版本直接兼容。</p>
+<h3 id="latent-pipeline" data-aliases="latent diffusion|VAE|UNet|CLIP|pipeline">Pipeline Components（流水线组件）</h3>
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：明确每个组件接收和产生什么，才能把课件的噪声网络与 tutorial 的真实系统连接起来。</span></div>
+<p>前面在像素空间加噪。Stable Diffusion 在 Latent space（潜在空间）工作：自动编码器把图像压缩为较小的数值表示，去噪在这里进行，再通过解码器把结果转换为像素。这样去噪网络每次处理的空间尺寸更小。潜变量仍是一组数，不是提示词，也不是可以直接拿来显示的 RGB 图像。</p>
+<p>对于文本生图，输入没有一张待编码的原图，因此首先从随机潜变量开始。训练时的图像压缩、图像到图像任务中的编码与文本生图时的最终解码，虽然可共用自动编码器组件，位置并不相同。</p>
+<div class="table-wrap"><table><thead><tr><th>组件</th><th>输入 → 输出</th><th>本教程里的职责</th></tr></thead><tbody><tr><td>Tokenizer（分词器）</td><td>提示词 → token IDs</td><td>按模型词表把文本转成整数序列，必须匹配文本编码器</td></tr><tr><td>CLIP text encoder（文本编码器）</td><td>IDs → embeddings</td><td>产生可供去噪网络使用的文本数值表示</td></tr><tr><td>Conditional U-Net（条件 U-Net）</td><td>带噪 latent、t、文本表示 → 预测量</td><td>按模型训练的预测类型提供噪声等预测；自定义 v1.4 代码使用噪声预测</td></tr><tr><td>Scheduler（调度器/采样器）</td><td>预测量、t、当前 latent → 更新后的 latent</td><td>决定时间步、输入缩放及状态更新规则，本身不是训练图像的神经网络</td></tr><tr><td>VAE decoder（VAE 解码器）</td><td>最终 latent → 图像张量</td><td>从压缩表示恢复到像素空间，再转为可显示的图像</td></tr></tbody></table></div>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p>Embedding（嵌入）在这里是文字的数值表示。例如“红色杯子”经分词后得到一串 ID，文本编码器进一步让每个位置携带上下文信息。整数 ID 的大小本身不表示“更红”或“更像杯子”；真正有意义的表示由训练的编码器计算。文本条件进入 U-Net，让去噪朝提示词要求的内容发展。</p>
+<p class="memory-cue">记忆线索：文字走编码支路，噪声走潜变量主路；U-Net 给预测，scheduler 决定更新，VAE 最后把潜变量变成像素。</p>
+<div class="checkpoint"><p>理解检查：把 U-Net 的输出直接当 RGB 像素保存，为什么不等同于生成图？</p><details class="answer"><summary>查看解析</summary><p>在教程的去噪循环里 U-Net 输出的是当前步骤所需的预测量；scheduler 仍要用它更新 latent，并重复多步。最终 latent 还须按模型约定缩放并经 VAE 解码，才能转换成图像。</p></details></div>
+<p class="source">来源：CS5494-Week7-Tutorial-StableDiffusion.ipynb - Colab.pdf，第 1、3、8–10 页。组件职责核验：<a href="https://huggingface.co/docs/diffusers/using-diffusers/write_own_pipeline" rel="noopener noreferrer">Diffusers 官方流水线说明</a>；该补充不冒充课堂完整讲授内容。</p>
+<h3 id="setup" data-aliases="DiffusionPipeline|from_pretrained|cuda|GPU">Setup and Quickstart（环境与快速调用）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：它解释“预训练推理”与“训练模型”的区别，以及端到端调用封装了哪些计算。</span></div>
+<p>原资料让 Colab 选 GPU，再安装 diffusers[torch]、transformers、accelerate、scipy 和 safetensors。它附带的安装输出显示 diffusers 0.16.1、transformers 4.29.1 等历史版本；日志只是原笔记本当时安装结果，不说明今天升级到任意最新版都能运行该代码。GPU 是加速设备，CUDA 是教程所用 NVIDIA GPU 软件路径；本机 Mac 不应被这个变量名误导为拥有 CUDA。</p>
+<p class="source">课程 Notebook 原代码未转载。可沿本段步骤练习，并到 Canvas 打开课程示例。</p>
+<p><code>from_pretrained</code> 加载已有训练权重与配置，不是在本地从零训练。<code>pipe.to(device)</code> 把组件放到计算设备。<code>pipe(prompt)</code> 内部完成文字编码、噪声初始化、重复去噪及解码，返回的 <code>images</code> 是图像列表；<code>[0]</code> 取第一张，<code>save</code> 才写文件。资料第 3 页打印的配置包含 DDIMScheduler、CLIPTextModel、UNet2DConditionModel 和 AutoencoderKL，让前面的组件分工可查证。</p>
+<p>Quickstart 用的是 Stable Diffusion 2.1 配置，资料说明其目标分辨率为 768×768；后面自定义流水线另加载 v1.4、使用 512×512，不能把两部分当成同一个模型的连续变量状态，或把 v1.4 的文本编码器随意塞给 2.1。模型的文本维度、U-Net 条件接口、scheduler 预测类型及 VAE 缩放约定必须相容。资料中其他模型 ID 仅作历史选项列举，未核实当前可访问性，因此不把该列表当今天可直接下载的推荐清单。</p>
+<div class="worked-example"><p class="callout-title">教学示例：区分输入、过程与结果</p><p>给同一个已加载的 <code>pipe</code> 传入两个不同提示词，不会自动重新训练权重；它在固定 θ 下改变文本条件。生成结束后变量 <code>image</code> 是图像对象，<code>pipe</code> 仍保存模型组件，二者不是同一对象。要比较两次生成，应记录提示词、模型版本、采样器、步数、guidance 和随机状态，而不只保留文件名。</p></div>
+<p class="memory-cue">记忆线索：加载权重是拿到已经学会的规则，调用 pipeline 是按这套规则做一次生成。</p>
+<div class="checkpoint"><p>理解检查：执行 <code>pipe.to("cpu")</code> 会让已训练权重失效吗？</p><details class="answer"><summary>查看解析</summary><p>不会因为迁移设备就重新训练或清空权重。它改变计算位置；运行速度、可用精度和数值行为可能随设备而不同，具体配置也需支持。</p></details></div>
+<p class="source">来源：tutorial PDF，第 1–4 页及第 8–9 页。原资料安装日志与时间仅作历史记录；本书未运行这些单元。</p>
+<h3 id="seed" data-aliases="seed|Generator|reproducibility|可复现">Reproducible Results（可重复结果）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：控制随机来源才能把参数变化造成的差异，与重新抽噪声造成的差异分开。</span></div>
+<p>同一提示词可以得到不同图像，因为初始潜变量与某些采样器步骤包含随机性。Seed（种子）是伪随机数生成器的初始状态设置。它不会编码一张固定的“松鼠照片”，而是让相同计算流程尽可能抽到相同的随机数序列。</p>
+<p class="source">课程 Notebook 原代码未转载。可沿本段步骤练习，并到 Canvas 打开课程示例。</p>
+<p>Generator（随机数生成器）有内部状态。调用会消费并推进状态：把同一个对象反复传入，不等于每次都从 seed=1024 的起点开始。要比较两个设置，通常每次重新建立并设置同一 seed。即使这样，也不能承诺跨设备、库版本、模型权重、精度与非确定性算子完全逐像素相同。原教程“同 seed 总是同图”应在固定配置与受控计算环境下理解。</p>
+<div class="worked-example"><p class="callout-title">教学示例：正确比较 15 与 50 步</p><p>先固定同一 prompt、模型与 scheduler。运行 A 前新建 generator 并设 1024，设 steps=50。运行 B 前再次新建 generator 并设 1024，设 steps=15。这样尽可能控制初始噪声，让主要比较因素是采样步数。若直接复用 A 消费过的 generator，B 可能连起始噪声都变了，无法把差异单独归因于步数。</p></div>
+<p class="memory-cue">记忆线索：seed 定起点，Generator 会往前走；同起点也需要同计算条件。</p>
+<div class="checkpoint"><p>理解检查：提示词和 seed 相同，改了模型版本，是否应期待输出完全相同？</p><details class="answer"><summary>查看解析</summary><p>不应。模型权重规定怎样把噪声变成图像，权重改变相当于转换规则改变。同随机起点并不足以抵消这种改变。</p></details></div>
+<p class="source">来源：tutorial PDF，第 4–5 页；受限可重复性与 Generator 状态校正：<a href="https://huggingface.co/docs/diffusers/using-diffusers/reusing_seeds" rel="noopener noreferrer">Diffusers 官方 Reproducibility 文档</a>。</p>
+<h3 id="sampling-controls" data-aliases="num_inference_steps|guidance_scale|CFG|classifier-free guidance">Faster Sampling and Classifier-free Guidance（采样速度与无分类器引导）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：steps 控制迭代成本，guidance 控制条件引导；混淆两者就无法设计有效实验或解释结果。</span></div>
+<p><code>num_inference_steps</code> 设置本次采样器执行多少个更新。资料把 50 步改成 15 步，用于展示更快生成及图像差别；它不是把训练日程重新训练成 T=15。少步通常省时间，但更新规则、模型与采样器决定少步能否保持质量。原 PDF 的 50 步约一分钟、15 步约十九秒属于当时环境，不是本机性能承诺。某次 50 步图比 15 步更合意，也不能证明增加步数永远单调提高质量。</p>
+<p>Classifier-free guidance（无分类器引导，CFG）用同一个模型的有条件预测与空条件预测相比较。资料自定义 v1.4 噪声预测循环写成：</p>
+<div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>ε</mi><mi>guided</mi></msub><mo>=</mo><msub><mi>ε</mi><mi>uncond</mi></msub><mo>+</mo><mi>w</mi><mrow><mo>(</mo><mrow><msub><mi>ε</mi><mi>text</mi></msub><mo>−</mo><msub><mi>ε</mi><mi>uncond</mi></msub></mrow><mo>)</mo></mrow></mrow></math></div>
+<p>ε<sub>text</sub> 是给定文本时的噪声预测；ε<sub>uncond</sub> 是使用空文本的预测；w 即 <code>guidance_scale</code>。它把“文字让预测改变了多少”的方向放大。w=1 时正好得到有条件预测；w=0 得到空条件预测；w&gt;1 是沿条件差异方向外推。这个公式用于资料的自定义循环；高级 pipeline 对小于或等于 1 的处理可能按版本关闭双分支 CFG，不能仅把公式外推当作所有 API 的行为保证。</p>
+<div class="worked-example"><p class="callout-title">教学示例：guidance 究竟放大什么</p><p>只看一个坐标，若空条件预测为 0.2、文本条件预测为 0.5，两者差 0.3。w=1 时得到 0.2+1×0.3=0.5；w=2 时得到 0.8；w=7.5 时得到 2.45。它不是把 prompt 重复 7.5 次，也不是把最终图像亮度乘 7.5。数值进入 scheduler 更新，因此引导强度通过去噪路径影响图像。</p></div>
+<p>较大 guidance 往往更强调提示词，但可能降低多样性或引入过度饱和、失真，不能保证无限增加就更好。资料第 6–7 页把 guidance 设为 2 后展示另一张图；应一次只改一个变量、使用受控随机状态，再观察“是否更符合文本、细节是否稳定、是否出现异常”这些具体维度。</p>
+<div class="table-wrap"><table><thead><tr><th>设置</th><th>保持什么</th><th>主要观察什么</th></tr></thead><tbody><tr><td>50 vs 15 steps</td><td>prompt、模型、scheduler、guidance、重新初始化的同 seed</td><td>时间与形状/细节变化</td></tr><tr><td>w=2 vs w=7.5</td><td>prompt、模型、scheduler、steps、重新初始化的同 seed</td><td>文本符合程度、多样性与失真</td></tr><tr><td>seed=1024 vs 1025</td><td>其余全部相同</td><td>同一条件允许的不同样本</td></tr></tbody></table></div>
+<p class="memory-cue">记忆线索：steps 决定走几次，guidance 决定多强调文本方向，seed 决定从哪份随机起点走。</p>
+<div class="checkpoint"><p>理解检查：若两次同时改变 seed、steps 与 guidance，能把图像差异归因于 guidance 吗？</p><details class="answer"><summary>查看解析</summary><p>不能。三个因素都可能改变结果。先固定其余配置，只改变一个因素，才能得到可解释的对照；即使一个对照也不能代表所有提示词和随机种子。</p></details></div>
+<p class="source">来源：tutorial PDF，第 5–7、9 页；转录 T1693–T1700 的更多步骤表述按模型和采样器条件限定。引导公式直接来自第 9 页代码；数值例子为教学示例。</p>
+<h3 id="multiple-images" data-aliases="image_grid|batch|生成多图">Generate Multiple Images（生成多张图像）</h3>
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span><span>理由：它把单样本推理扩展到批处理，并能检查图像网格代码的索引与内存边界。</span></div>
+<p>向 pipeline 传入重复提示词列表，如 <code>[prompt] * 3</code>，会请求同一条件下的多个样本。重复文本并不要求重复图像，每个样本仍使用自己的随机数。Batch（批次）表示把多个样本组织到同一次处理；它可能提高设备利用率，也需要更多内存，不代表“生成三张的时间一定等于生成一张”。</p>
+<p class="source">课程 Notebook 原代码未转载。可沿本段步骤练习，并到 Canvas 打开课程示例。</p>
+<p>这段辅助函数只把已生成图拼在一起，不调用扩散模型。总宽是列数乘每张宽，总高是行数乘每张高。i%cols 得到列位置，i//cols 得到行位置；索引从 0 开始，因此第三张与第四张之间会换行。</p>
+<div class="worked-example"><p class="callout-title">教学示例：核对 2×3 网格</p><p>六张 512×512 图像拼成 2 行 3 列，画布宽 3×512=1536，高 2×512=1024。第 5 张图的 i=4，列为 4%3=1，行为 4//3=1，左上角坐标为 (512,512)。若只传五张却声称 rows=2、cols=3，断言失败，因为有一个格子没有对应输入。</p></div>
+<p>原函数还隐含非空列表和统一尺寸。若 imgs 为空，<code>imgs[0]</code> 无法访问；若图像大小不同，函数未自动统一尺寸。第 8 页按行分批生成再 <code>extend</code> 汇总，可以减少一次处理的批量，但最终网格仍需要存储所有图像。PDF 中部分调用被注释，旁边又有旧进度输出，不能据旧输出认定注释代码本次执行过。</p>
+<p class="source">来源：tutorial PDF，第 7–8 页。网格尺寸例子及边界分析来自对原代码的静态逐步推算，未调用模型。</p>
+<h3 id="custom-loop" data-aliases="get_text_embeds|produce_latents|LMSDiscreteScheduler|latent_hist">Build Your Own Customized Pipeline（拆解自定义流水线）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：逐行理解文本、批量维度与潜变量更新，才能解释中间采样过程或定位组件接口错误。</span></div>
+<p>资料在第 8–9 页重新加载 v1.4 的 VAE、条件 U-Net 与 LMSDiscreteScheduler，并加载匹配的 CLIP 分词器和文本编码器。<code>subfolder</code> 指向检查点内部组件文件夹。原教程把 scheduler 只描述为“训练时加噪算法”不完整：此处用的 LMS scheduler 负责推理时间步和迭代更新；原文说 U-Net “生成 latent”也应更准确地理解为它预测当前所需噪声，scheduler 根据这个预测得到下一个 latent。</p>
+<p><code>get_text_embeds(prompt)</code> 中，prompt 应是列表，例如 <code>["cute dog"]</code>。分词时 padding 补齐序列，truncation 截断过长输入，<code>return_tensors='pt'</code> 返回 PyTorch 张量。<code>torch.no_grad()</code> 不保存用于反向传播的计算图，适合这里只推理的目的；它不表示模型不做计算。</p>
+<p>同一函数又为每条 prompt 产生一个空字符串的表示，然后用 <code>torch.cat([uncond_embeddings, text_embeddings])</code> 沿批次轴拼接。若有 B 条提示词，返回的第一维是 2B：前 B 条是空条件，后 B 条是文本条件。顺序必须与后面 <code>chunk(2)</code> 的拆分一致。</p>
+<div class="worked-example"><p class="callout-title">教学示例：一路追踪张量形状</p><p>使用 v1.4 教程默认的 512×512，假设 B=2，U-Net 输入通道为 4，潜变量空间缩小 8 倍，则初始 latent 形状为 [2,4,64,64]。每个样本有 4×64×64=16,384 个数；最终 RGB 图有 3×512×512=786,432 个数。这里数值个数相差 48 倍，只说明本例表示大小，不等于总推理时间必快 48 倍。</p><p>两份复制后的 latent 输入变成 [4,4,64,64]；它们内容相同，但分别与空文本及真实文本配对。U-Net 返回同样批次形状的噪声预测，再分成两份 [2,4,64,64]，做 CFG 后恢复一份 [2,4,64,64]，scheduler 更新也维持该形状。最后 VAE 才把空间尺寸扩大为图像分辨率。</p></div>
+<p>接着逐步读 <code>produce_latents</code>：</p>
+<ol><li><code>torch.randn</code> 产生初始随机 latent；这段自定义函数没有显式传 Generator，因此不能仅因 quickstart 曾设 seed 就声称它已受控可重复。</li><li><code>scheduler.set_timesteps(num_inference_steps)</code> 设置本次迭代序列。原代码把初始 latent 乘 <code>scheduler.sigmas[0]</code>，使起点噪声尺度匹配该 LMS 配置。</li><li>每个 t 都先复制 latent 为两份，再按 LMS 的当前 σ 做输入缩放 <code>latent / sqrt(sigma**2+1)</code>。这是该采样器的约定，不是所有 scheduler 通用的预处理。</li><li>U-Net 接收缩放后输入、t 和拼好的文本表示，返回噪声预测；拆成空条件和文本两部分后用 CFG 合并。</li><li><code>scheduler.step(noise_pred, t, latents).prev_sample</code> 把当前状态更新到下一个采样状态；这里输入更新器的是原尺度 latent，而不是已经缩放给 U-Net 的那份。</li><li>把新的 latent 放进 <code>latent_hist</code>，再重复。共享模型权重不变，变化的是 latent 与时间步。</li></ol>
+<p>原函数若 <code>return_all_latents=False</code> 只返回终点；为 True 时用 <code>torch.cat(latent_hist,dim=0)</code> 把整个历史沿批次维拼起来。50 步保留初始状态和 50 个更新状态，共 51 份；B=2 时第一维为 102，而非一个显式形状为 [51,2,4,64,64] 的时间轴。若要拍成视频，必须知道拼接顺序并重新按时间/批次分组，不能把全部 102 张混成一条有意义的单样本过程。</p>
+<p><code>autocast('cuda')</code> 在该环境用混合精度节省计算或内存，但代码虽然前面有 CPU fallback，这一处仍硬写 CUDA，因此不是完整的通用 CPU/Mac 实现。<code>latent_hist</code> 保存所有状态也会增加内存开销。这里只解释原代码，不把未测试的迁移修改包装成可直接运行的修复。</p>
+<p class="memory-cue">记忆线索：复制 latent 是为了同时做有/无文本两种预测；预测合并后，scheduler 只更新一份真实状态。</p>
+<div class="checkpoint"><p>理解检查：B=1、15 个采样步骤、保存初始状态时，拼接历史第一维多大？网络每步用了两个条件，是否要再乘二？</p><details class="answer"><summary>查看解析</summary><p>历史第一维为 (15+1)×1=16。无需再乘二：空条件与文本条件只在 U-Net 计算中扩展；CFG 合并后状态仍是 B 份，历史保存的是这些实际 latent。</p></details></div>
+<p class="source">来源：tutorial PDF，第 8–9 页。所有形状、历史长度与索引分析均依据该段代码静态推算。组件职责与缩放 API 的现代对照见 <a href="https://huggingface.co/docs/diffusers/using-diffusers/write_own_pipeline" rel="noopener noreferrer">官方组件拆解</a>；不把原 LMS 专用写法随意移植到另一采样器。</p>
+<h3 id="decode-limitations" data-aliases="decode_img_latents|0.18215|decode|truncated">Decode Latents and Material Limitations（解码与资料限制）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：latent 并非最终图像；识别缺失代码与模型专用缩放，能避免把不完整导出当作可运行教程。</span></div>
+<p>资料第 10 页只保留 <code>decode_img_latents</code> 的开头：先把 latent 乘 1/0.18215，随后 <code>with torch.no_grad():</code> 之后内容被截断。原 PDF 的后续页不存在，文本提取和页面视觉查看都确认了这个缺口。因此不能声称已读到完整解码实现，更不能声称已经生成教程所说的视频。</p>
+<p>已有代码足以说明 0.18215 是该 v1.4 教程 latent 尺度转换的常数，不是所有 VAE、所有 Stable Diffusion 版本都通用。一般解码概念是：先按匹配 VAE 的约定恢复尺度，再经解码器获得图像张量，最后把数值范围、通道顺序与整数像素转换为显示格式。这个流程帮助理解“为何还有一步”，但不补造资料缺失的具体函数体、视频帧或保存结果。完整可运行程序需要重新核对所用模型配置及当前库接口。</p>
+<p>本书能覆盖提供资料中的理论、参数实验设计与可见代码机制；第 10 页被截断的剩余实现、未提供的前向 Colab 源代码、课堂演示动态图的完整运行轨迹均不在可核查输入内。课件第 19 页只给出外部 Colab 链接，转录描述了混合高斯和图像加噪；本书以课件公式和可复算示例解释其教学目的，未声称运行或复现那个外部笔记本。</p>
+<div class="checkpoint"><p>综合检查：用自己的话解释一次文本生图，并指出每步是否需要训练。</p><details class="answer"><summary>查看解析</summary><p>先用固定的分词器和已训练文本编码器将 prompt 变成表示；抽随机 latent；在设好的多个时间步，用已训练条件 U-Net 预测噪声，按需要合并 CFG 预测，由 scheduler 更新 latent；最后按匹配尺度用已训练 VAE 解码为像素。这里都是推理，没有更新模型权重。若保存中间 latent，还需解码、按时间组织帧后才能做视频；原资料没有提供完整的后半实现。</p></details></div>
+<p class="source">来源：tutorial PDF，第 9–10 页；CS5494-week7.pdf，第 19 页；转录 T573–T720。缺口作为缺口保留，不用猜测代码填满。</p>
+<h2 id="coverage">Source Coverage（来源覆盖与使用说明）</h2>
+<p class="chapter-guide">这里按自然主题说明实际采用范围与校正，便于回查原资料。工作台账保存更细的映射与转录编号，不作为另一份教材正文。</p>
+<div class="table-wrap"><table><thead><tr><th>原资料位置</th><th>教材去处</th><th>处理</th></tr></thead><tbody><tr><td>课件 1–17 页</td><td>第 1 章</td><td>范围、分布、模型比较、历史、Markov、加噪图像；过渡与封面合并，未把历史截图当实时统计</td></tr><tr><td>课件 18–26 页</td><td>第 2 章</td><td>一步规则、终点分布、闭式采样、日程及曲线；区分课件示意 β 与论文配置</td></tr><tr><td>课件 27–43 页</td><td>第 3 章</td><td>反向困难、ELBO、望远镜消去、后验配方、KL、噪声参数化；纠正分母下标与不严谨口头省项</td></tr><tr><td>课件 44–48 页</td><td>第 3 章末</td><td>训练与采样、网络接口、CIFAR-10 展示；封底无独立知识</td></tr><tr><td>tutorial 1–7 页</td><td>第 4 章前半</td><td>历史安装环境、quickstart、随机状态、步数、guidance；图像与耗时仅为资料展示</td></tr><tr><td>tutorial 7–10 页</td><td>第 4 章后半</td><td>批量与网格、自定义组件、CFG 循环、历史 latent；第 10 页函数截断明确保留缺口</td></tr><tr><td>转录 T001–T1731 全文</td><td>按主题融入 1–4 章</td><td>部分可用；有效解释与课件对齐，错词、矛盾数值和无法验证旁支不进入知识结论</td></tr></tbody></table></div>
+<p>关键可靠性处理：转录中 Markov、Gaussian、GAN、DDPM、CIFAR-10 等音近错词由课件标题与上下文核对；卷积示例存在相互矛盾的位置数字，改用明确标注的自拟例子；方差和标准差符号统一区分；“无限多个数所以概率无法求”的过度结论改为数据分布及积分不可得；课件后验分母下标、ELBO 拼写及终步退化按可复算推导核对。不会把排除的错误重新写进检查答案。</p>
+<p>评级只针对 Lecture 7 范围。教材使用原图第 8、25、46 页，图注均说明读图方向；其余关键公式重排为原生 MathML，离线不依赖 CDN。原资料保留。<code>textbook-index.json</code> 提供章节与来源指纹，便于后续作业只定位相关知识。</p>
+</article><nav class="sequence" aria-label="相邻章节"><a href="03-reverse.html">上一章：Reverse Process, Training &amp; Inference（反向过程、训练与推理）</a></nav>
+</main><footer><a href="../../../index.html">课程首页</a> · <a href="https://canvas.cityu.edu.hk/courses/70599">CityUHK Canvas</a> · <a href="https://github.com/yqia03/Topics-in-Generative-AI-learning-notes-and-files-CityUHK-cs5494">GitHub</a></footer>
+</body></html>

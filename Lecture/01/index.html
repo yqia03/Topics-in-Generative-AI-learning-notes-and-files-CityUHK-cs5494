@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-CN" data-root="../../index.html" data-lesson="1"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CityUHK CS5494 生成式 AI 入门学习教材">
+<meta name="color-scheme" content="light dark"><title>Lecture 1 · Perception and Generation（感知与生成） · CS5494</title>
+<link rel="stylesheet" href="../../assets/textbook.css"><link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search.js" defer></script><script src="../../assets/app.js" defer></script>
+</head><body><a class="skip-link" href="#main">跳到正文</a>
+<header class="sitebar"><a class="brand" href="../../index.html">CS<span>5494</span></a>
+<nav aria-label="站点入口"><a href="../../index.html">课 程</a><a href="../../Assignment/index.html">作 业</a><a href="../../Project/index.html">项 目</a><a href="../../Tutorials/index.html">实 操</a></nav>
+<div class="controls"><button type="button" data-show="toc">目录</button><button type="button" data-show="search">搜索</button><button type="button" id="theme" aria-label="切换深浅主题">主题</button></div>
+</header>
+<dialog id="toc" aria-labelledby="toc-heading"><div class="dialog-top"><h2 id="toc-heading">阅读目录</h2><button data-close type="button">关闭</button></div>
+<h3>本页</h3><ol><li><a href="#guide-1">Learning route（学习路线）</a></li><li><a href="#orientation">Generative AI（生成式人工智能）：本课究竟在解决什么问题？</a></li><li><a href="#generation">Generative model（生成模型）：为同一个条件创造合理的结果</a></li><li><a href="#applications">Generation across modalities（跨模态生成）：文本、图像、视频、代码与科学应用</a></li><li><a href="#history">PatchMatch（图像块匹配）与 Generative adversarial network（生成对抗网络，GAN）</a></li><li><a href="#perception">Perception / Discriminative model（感知／判别模型）与生成的方向</a></li><li><a href="#representation">Representation learning（表示学习）：把原始数据变成有用的特征</a></li><li><a href="#representation-core">Representation（表示）与 Feature（特征）：保留任务需要的信息</a></li><li><a href="#xor">Exclusive OR（异或，XOR）：为什么需要非线性表示？</a></li><li><a href="#state-space">State space（状态空间）：为何不能逐个记住所有输入？</a></li><li><a href="#handcrafted">Handcrafted features（手工特征）到 Learned features（学习得到的特征）</a></li><li><a href="#scaling">Depth and scale（深度与规模）：更强的表示从哪里来？</a></li><li><a href="#cnn">Convolutional neural network（卷积神经网络，CNN）：逐层学会看图</a></li><li><a href="#convolution">Convolution（卷积）：局部连接与空间权重共享</a></li><li><a href="#pooling">Pooling（池化）：缩小特征图，保留局部摘要</a></li><li><a href="#lenet">LeNet（LeNet网络）：从32×32图像走到10个类别</a></li><li><a href="#softmax">Logit（未归一化分数）与 Softmax（软最大归一化）</a></li><li><a href="#alexnet">AlexNet（AlexNet网络）：数据、模型与计算一起扩大</a></li><li><a href="#parallelism">Data parallelism（数据并行）与 Model parallelism（模型并行）</a></li><li><a href="#relu">Activation function（激活函数）：非线性与梯度传播</a></li><li><a href="#backpropagation">Backpropagation and optimization（反向传播与优化）</a></li><li><a href="#regularization">Dropout（随机失活）与 Data augmentation（数据增强）</a></li><li><a href="#visualization">Feature visualization（特征可视化）：深层网络到底学到了什么？</a></li><li><a href="#transfer">Transfer learning（迁移学习）：复用已经学会的表示</a></li><li><a href="#vgg">VGG network（VGG网络）：用统一的小模块加深网络</a></li><li><a href="#deep">Deep network training（深层网络训练）：让网络真正学得动</a></li><li><a href="#signal-propagation">Signal propagation（信号传播）：为什么会消失或爆炸？</a></li><li><a href="#initialization">Network initialization（网络初始化）：选择合适的起点尺度</a></li><li><a href="#inception">Inception（多分支卷积模块）：同时观察不同尺度</a></li><li><a href="#bottleneck">Bottleneck（瓶颈结构）：先减少通道，再做昂贵卷积</a></li><li><a href="#batchnorm">Batch Normalization（批归一化，BN）：根据当前数据调整特征尺度</a></li><li><a href="#bn-modes">Train mode / Test mode（训练模式／测试模式）：BN的关键使用边界</a></li><li><a href="#norm-support">Normalization support set（归一化统计范围）：哪些数值一起算均值？</a></li><li><a href="#layernorm">Layer Normalization（层归一化，LN）：在单个样本内部统计</a></li><li><a href="#instancenorm">Instance Normalization（实例归一化，IN）：每个样本的每个通道单独统计</a></li><li><a href="#groupnorm">Group Normalization（组归一化，GN）：把同一样本的部分通道分组</a></li><li><a href="#degradation">Degradation problem（网络退化问题）：为什么更深却连训练集都做得更差？</a></li><li><a href="#residual-learning">Residual learning（残差学习）：学习需要修改的那一部分</a></li><li><a href="#resnet-results">Residual block（残差块）与深度实验：把可训练模块重复堆叠</a></li><li><a href="#training-checklist">Training conditions（深层网络训练条件）：把四种作用连接起来</a></li><li><a href="#sequence">Sequence modeling（序列建模）：从RNN到Transformer</a></li><li><a href="#rnn">Recurrent Neural Network（循环神经网络，RNN）：把历史传到下一步</a></li><li><a href="#deep-rnn">Stacked RNN（堆叠循环网络）与 Residual LSTM（残差长短期记忆网络）</a></li><li><a href="#causal-conv">Causal Convolution（因果卷积）：并行计算与可见历史的范围</a></li><li><a href="#wavenet">Dilated Causal Convolution（膨胀因果卷积）与 WaveNet（波形生成网络）</a></li><li><a href="#attention">Attention（注意力）：直接按内容汇集其他位置的信息</a></li><li><a href="#transformer">Transformer（变换器）：组合注意力、逐位置变换与残差连接</a></li><li><a href="#vit">Vision Transformer（视觉变换器，ViT）：把图像变成图块序列</a></li><li><a href="#vision-tasks">Visual recognition tasks（视觉识别任务）：输出要回答什么问题？</a></li><li><a href="#detection-families">Detection architectures（检测架构）：从区域特征到 Transformer 预测</a></li><li><a href="#probability">Probabilistic generative modeling（概率生成建模）· 课件预习</a></li><li><a href="#probability-basics">Probability distribution（概率分布）：一次结果与一套规律</a></li><li><a href="#conditional-models">Discriminative vs. Generative modeling（判别建模与生成建模）</a></li><li><a href="#latent-factors">Latent factors（潜在因素）：复杂数据为什么适合用概率建模？</a></li><li><a href="#distribution-learning">Distribution estimation（分布估计）：训练的是一套生成规律</a></li><li><a href="#sampling-density">Sampling vs. Density estimation（采样与密度估计）：两种不同的使用方式</a></li><li><a href="#generator-map">Generator mapping（生成映射）：把简单随机输入变成复杂样本</a></li><li><a href="#generative-workflow">Generative modeling workflow（生成建模流程）：问题、表示、目标、优化、使用</a></li><li><a href="#model-family-preview">Generative model families（生成模型家族）：认识课件截图中的名称</a></li><li><a href="#week1-synthesis">Representation learning（表示学习）的两种对象：样本与分布</a></li><li><a href="#course">Course guide（课程安排与学习资源）</a></li><li><a href="#guide-2">Course roadmap（课程路线）：Week1在整门课中的位置</a></li><li><a href="#guide-3">Assessment（考核）：作业、项目与个人考试</a></li><li><a href="#guide-4">Late submission（迟交）：按该项满分计算扣分</a></li><li><a href="#guide-5">Logistics and Communication（课程安排与沟通）</a></li><li><a href="#coverage">Sources and limitations（来源覆盖与资料限制）</a></li></ol><h3>课程</h3><ol><li><a href="index.html">01 · Perception and Generation（感知与生成）</a></li><li><a href="../02/index.html">02 · Probability Distributions（概率分布基础）</a></li><li><a href="../03/index.html">03 · Autoregressive Models（自回归模型）</a></li><li><a href="../04/index.html">04 · Large Language Model Foundations（大语言模型基础）</a></li><li><a href="../05/index.html">05 · Generative Adversarial Networks（生成对抗网络）</a></li><li><a href="../06/index.html">06 · Variational Autoencoders（变分自编码器）</a></li><li><a href="../07/index.html">07 · Diffusion Models（扩散模型）</a></li><li><a href="../08-09/index.html">08-09 · 3D Vision and AI Agents（三维视觉与智能体）</a></li><li><a href="../10/index.html">10 · Large Foundation Models: VLM &amp; VLA（大型基础模型）</a></li></ol></dialog>
+<dialog id="search" aria-labelledby="search-heading"><div class="dialog-top"><h2 id="search-heading">全文搜索</h2><button data-close type="button">关闭</button></div>
+<label for="query">搜索概念、英文术语或缩写</label><input id="query" type="search" autocomplete="off" placeholder="例如：KV cache、ELBO、对比学习">
+<p id="search-status" role="status">输入后开始搜索</p><ol id="results"></ol></dialog>
+<noscript><details><summary>课程导航</summary><ol><li><a href="index.html">01 · Perception and Generation（感知与生成）</a></li><li><a href="../02/index.html">02 · Probability Distributions（概率分布基础）</a></li><li><a href="../03/index.html">03 · Autoregressive Models（自回归模型）</a></li><li><a href="../04/index.html">04 · Large Language Model Foundations（大语言模型基础）</a></li><li><a href="../05/index.html">05 · Generative Adversarial Networks（生成对抗网络）</a></li><li><a href="../06/index.html">06 · Variational Autoencoders（变分自编码器）</a></li><li><a href="../07/index.html">07 · Diffusion Models（扩散模型）</a></li><li><a href="../08-09/index.html">08-09 · 3D Vision and AI Agents（三维视觉与智能体）</a></li><li><a href="../10/index.html">10 · Large Foundation Models: VLM &amp; VLA（大型基础模型）</a></li></ol></details></noscript>
+<main id="main" class="reading lesson-content"><p class="badge">CITYUHK · TOPICS IN GENERATIVE AI</p><h1 id="page-title">Lecture 1 · Perception and Generation（感知与生成）</h1>
+<aside class="progress"><progress id="progress" value="0" max="100" aria-label="阅读进度"></progress><span id="progress-label">0%</span><button id="resume" hidden>继续上次位置</button></aside>
+<p class="intro">从任务需要的输出出发，区分判别、生成和神经网络表示。</p><p class="source">课堂原文件、图示与转录不在公开版本提供。<a href="https://canvas.cityu.edu.hk/courses/70599/files">Canvas 课程资料</a>（需学校账号）。</p><article class="textbook-body"><div class="learning-goals"><h2 id="guide-1">Learning route（学习路线）</h2><p>这份教材从“识别一张狗图”和“生成不同狗图”的差别出发，先学数据怎样变成特征，再学深层计算怎样训练，最后把生成任务写成分布学习。只需基本算术和简单代数；向量、导数、方差等会在使用处补足。</p><p><strong>本周学会：</strong>解释感知与生成的区别；计算基本CNN尺寸；说明初始化、归一化和残差为何帮助训练；比较RNN、CNN与Attention如何获得上下文；初步区分概率、密度与采样。</p><p><strong>资料：</strong>I＝<a href="https://canvas.cityu.edu.hk/courses/70599/files" class="source-jump">CS5494-Intro.pdf（Canvas）</a>（8页）；L1＝<a href="https://canvas.cityu.edu.hk/courses/70599/files" class="source-jump">Week1_lecture.pdf（Canvas）</a>（82页）；T＝<span class="source">课堂转录（本地或 Canvas）</span>（Part 1 00:00–42:53，Part 2 00:00–46:07）。页码采用PDF实际页序。</p><p class="chapter-tag"><strong>授课与预习边界：</strong>录音在ViT与视觉应用附近结束。L1第70–81页仍完整整理在第6节，但标为课件附带预习，不冒充本次课堂已经详细讲授。</p><p>默认你第一次接触这些内容；必要前置、额外推导与自拟例子均在文中标明。先理解每个模块解决的问题，再读公式，不需要先背完网络年份。</p><p class="legend"><strong>重要性图例：</strong>★★★★★ 5/5 核心基础；★★★★☆ 4/5 重要方法；★★★☆☆ 3/5 理解支撑；★★☆☆☆ 2/5 局部拓展；★☆☆☆☆ 1/5 背景补充。每块另附具体理由；星级不代表考试概率。</p></div>
+<section>
+<h2 id="orientation">Generative AI（生成式人工智能）：本课究竟在解决什么问题？</h2>
+<p class="chapter-guide">先判断任务需要什么输出，后面才知道模型要学什么。</p><article>
+<h3 id="generation">Generative model（生成模型）：为同一个条件创造合理的结果</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：理解“多个合理输出”后，才能明白为什么后续课程要学习概率分布，而不只训练一个分类器。</span></div><p>给一张狗的照片，让计算机回答“这是什么”，通常是在识别已经存在的信息；给计算机一句“画一只在海边奔跑的狗”，则要求它构造一幅尚不存在的图像。狗的毛色、姿态、海浪与光线都没有被完全指定，所以许多不同图像都可能符合要求。<strong>生成模型要学习的是合理结果的规律，以及如何从这些规律中产生新的样本。</strong></p>
+<p>课件列出四个共同特点：一个输入可对应多个甚至无穷多个输出；不同输出的合理程度不同；训练资料里可能不存在与当前要求完全相同的答案；输出可能比输入更复杂、包含更多信息、具有更高维度。“可能”很关键：这些是典型特征，不是要求每个生成任务都同时满足的定义。课堂用“生成一只猫”说明：不同品种、外观的猫都可能符合要求，生成飞机则明显不符合这一条件。熊在黑板前讲课的例子进一步说明，训练资料不必存有完全相同的成图，模型可以重组学习到的对象与关系；这并不保证任意新组合都能成功生成。</p>
+<p><strong>教学示例：</strong>“写一段欢迎新同学的文字”可以得到正式通知，也可以得到友好的问候。二者都合理；一段随机字符通常不合理。只要求输出“与某个标准答案一字不差”，就忽略了任务本身的多解性。后文的概率建模把“哪些答案更合理”表达为不同区域具有不同概率。</p>
+<p class="source">来源：［Week1_lecture.pdf，第10–11页；Week1_Intro&amp;lecture_transcript.txt，Part 1 14:56–17:49］。狗图与欢迎文字为教学示例；猫和熊讲课的例子来自课堂。</p>
+<p class="memory-cue">记忆线索：多解任务要学会“哪些结果合理、怎样产生它们”。</p><div class="checkpoint"><p><strong>理解检查：</strong>同一句提示产生两幅不同但都合题的图，是否必有一幅错误？</p><details><summary>查看解析</summary><div class="answer"><p>不必。条件没有指定全部细节，两幅图都可能符合条件；应检查合理性和条件一致性，不能只与唯一参考逐像素比较。</p></div></details></div></article>
+<article>
+<h3 id="applications">Generation across modalities（跨模态生成）：文本、图像、视频、代码与科学应用</h3>
+<div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：这些实例帮助识别本课的任务范围，并区分输入条件与生成对象。</span></div><p><strong>Modality（模态）</strong>指信息的形式，例如文字、图像、声音。课件以 Gemini、ChatGPT 的对话结果开场，再展示 Stable Diffusion 3 Medium 根据“泰迪熊在讲课，黑板写有 generative models”生成的图片。这里文字是条件，图像是输出；输出不仅要“像一张图”，还应符合提示的对象、关系与文字要求。</p>
+<p>视频生成又多了时间维度：相邻画面需要保持人物身份、运动和场景的连贯。第4–5页展示视频案例与 Veo3、KlingAI 画面；课堂还提到参考图可以用于控制生成。代码生成把自然语言要求转换成程序，课件用 GitHub Copilot 示意；生成的代码是否实现要求，仍需读代码、运行和检查，语言指令本身不会自动保证正确性。</p>
+<p>科学应用包括 RFdiffusion 的蛋白质结构与功能设计，以及 AI 天气预测。蛋白质设计说明输出可以是满足结构约束的科学对象，不能只凭“外观像”判断质量。天气图展示的是时空预测应用：先看区域中的路径与天气场，而不要把静态缩图读成完整的误差评估。</p>
+<aside class="callout"><strong>外部核实：</strong>第7页引用的 Pangu-Weather 论文明确强调 <em>deterministic forecast（确定性预测）</em>。因此，该页适合作为 AI 科学应用概览，不能据此说“所有天气预测模型都在对概率分布采样”。参见 <a href="https://www.nature.com/articles/s41586-023-06185-3" rel="noopener noreferrer">Bi 等，Nature 2023 原论文</a>。这也提醒我们：产生复杂输出不自动等于采用随机生成建模。</aside>
+<p class="source">来源：［Week1_lecture.pdf，第2–7页；Week1_Intro&amp;lecture_transcript.txt，Part 1 06:35–11:59］。关于视频连贯性、代码检查与科学对象评价的解释为教学补充。PDF 只保留视频静态画面，未据此补写播放中的动作与声音细节。</p>
+</article>
+<article>
+<h3 id="history">PatchMatch（图像块匹配）与 Generative adversarial network（生成对抗网络，GAN）</h3>
+<div class="importance"><span class="rating">重要性：★★☆☆☆ · 2/5 局部拓展</span><span>理由：用两个历史例子建立生成任务与具体技术之间的区别；算法细节不是本周主线。</span></div><p>生成需求早于近期的聊天机器人。课件列出的 2009 年 PatchMatch 支持结构化图像编辑，课堂用 Photoshop 的 Content-aware fill（内容识别填充）解释：用户指定要修改的区域，算法寻找可用的图像块来补出视觉上连贯的内容。它说明“根据条件合成内容”可以由传统算法实现，并不天然要求深度神经网络。这里不把 PatchMatch 本身等同于完整的现代概率生成模型。</p>
+<p>2014 年的 GAN 是课件选取的另一里程碑。原图左侧的 Generator（生成器）把随机输入变成候选样本，Discriminator（判别器）比较真实样本与生成样本；训练时双方的反馈帮助改进生成结果。右侧的数字、人脸和小图展示早期结果。“生成器学习制造合理样本，判别器提供真假区分信号”是本周需要的直觉；完整目标函数与训练细节属于后续课程。</p>
+<p class="source">来源：［Week1_lecture.pdf，第8–9页；Week1_Intro&amp;lecture_transcript.txt，Part 1 13:12–14:54］。GAN原图的生成器／判别器机制解释为教学补充。这里的“里程碑”沿用课件叙事，不宣称2014年之前没有生成研究。</p>
+<div class="table-wrap"><table><thead><tr><th>本块独立术语</th><th>当前范围的重要性与理由</th></tr></thead><tbody><tr><td>PatchMatch</td><td>★★☆☆☆ · 2/5｜理由：说明图像合成任务可由图像块匹配支持。</td></tr><tr><td>GAN</td><td>★★☆☆☆ · 2/5｜理由：在此只用于认识生成器和判别器的分工。</td></tr></tbody></table></div></article>
+<article>
+<h3 id="perception">Perception / Discriminative model（感知／判别模型）与生成的方向</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：这是Week1连接视觉网络回顾与生成建模的主轴。</span></div><p>课件用狗图建立对比：判别方向是 <strong>sample（样本）x → label（标签）y</strong>，例如图像→“dog”；条件生成方向是 y→x，例如“dog”→各种狗图。前者为了作判断而提取有用信息，后者要构造满足条件的具体内容。</p>
+<figure class="figure-scroll"><div class="figure-scroll" tabindex="0" aria-label="教学图，可横向查看" style="--figure-min-width:760px"><svg viewbox="0 0 840 230" role="img" aria-label="判别模型从图像到标签，条件生成模型从标签与随机因素到多种图像的教学示意图" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto"><defs><marker id="arrow-main" markerwidth="8" markerheight="8" refx="7" refy="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#257c77"></path></marker></defs><g font-family="sans-serif" text-anchor="middle" font-size="18"><rect x="10" y="22" width="190" height="65" rx="12" fill="#e0efec"></rect><text x="105" y="50">Image（图像）x</text><text x="105" y="74" font-size="15">一张具体的狗图</text><path d="M205 55H300" stroke="#257c77" stroke-width="3" marker-end="url(#arrow-main)"></path><rect x="310" y="22" width="220" height="65" rx="12" fill="#f1eee5"></rect><text x="420" y="61">Perception（感知）</text><path d="M535 55H630" stroke="#257c77" stroke-width="3" marker-end="url(#arrow-main)"></path><rect x="640" y="22" width="190" height="65" rx="12" fill="#e0efec"></rect><text x="735" y="61">Label（标签）y</text><rect x="10" y="142" width="190" height="65" rx="12" fill="#e0efec"></rect><text x="105" y="170">Condition（条件）y</text><text x="105" y="194" font-size="15">“dog”＋随机因素</text><path d="M205 175H300" stroke="#257c77" stroke-width="3" marker-end="url(#arrow-main)"></path><rect x="310" y="142" width="220" height="65" rx="12" fill="#f1eee5"></rect><text x="420" y="181">Generation（生成）</text><path d="M535 175H630" stroke="#257c77" stroke-width="3" marker-end="url(#arrow-main)"></path><rect x="640" y="142" width="190" height="65" rx="12" fill="#e0efec"></rect><text x="735" y="170">Samples（样本）x</text><text x="735" y="194" font-size="15">不同姿态、颜色、背景</text></g></svg></div><figcaption>教学示意图，依据L1第12–13页绘制。先沿上行看“具体对象→抽象判断”，再沿下行看“条件→具体实现”。下行随机因素是为多样性补入的解释，课件的概率形式见第6节。</figcaption></figure>
+<p>这个方向对比是入门模型，不能机械理解为“所有感知都只输出一个词，所有生成都必须输入标签”。物体检测能输出多个框，分割能输出整张像素标签图；无条件生成也可以只从随机噪声出发。判别模型还可以给出各类概率，而不是只有硬标签。真正要追问的是：我们在学习如何作判断，还是如何描述并产生数据？</p>
+<p class="source">来源：［Week1_lecture.pdf，第11–13、69–71页；Week1_Intro&amp;lecture_transcript.txt，Part 1 17:56–19:46］。边界说明为教学补充；第70–71页属于本次录音未展开的后续课件内容。</p>
+<p class="memory-cue">记忆线索：先问输出要作判断，还是要构造数据。</p><div class="checkpoint"><p><strong>理解检查：</strong>分类器能输出概率，是否因此就能生成一张狗图？</p><details><summary>查看解析</summary><div class="answer"><p>不能。类别概率只描述给定图像后各标签的可能性，没有给出狗图像像素如何生成的分布。</p></div></details></div></article>
+</section>
+
+<section>
+<h2 id="representation">Representation learning（表示学习）：把原始数据变成有用的特征</h2>
+<p class="chapter-guide">同一对象在像素上可以差异很大；现在寻找对任务有用的表示。</p><article>
+<h3 id="representation-core">Representation（表示）与 Feature（特征）：保留任务需要的信息</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：后续卷积、深层网络、迁移与序列模型都是不同的表示学习方式。</span></div><p>照片对计算机而言首先是一组像素数值，而不是“狗”。<strong>Representation learning（表示学习）</strong>用数据学出一种转换，让后续任务更容易处理这些数值。第13页的网络先把图像转成 Feature（特征），再给出类别。“特征”可以是一串数或多通道数组，它们的价值由能否支持任务判断体现，不必每个数都有人类可命名的意义。</p>
+<p>本章会把一张图的特征写成一列有固定顺序的数，例如 [边缘强度, 颜色强度]＝[3,1]。这样的一列数称为 Vector（向量）；每个位置的含义要固定。</p><details class="prerequisite"><summary>基础补充：Vector and matrix（向量与矩阵）</summary><p class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span><span>理由：这是阅读特征、卷积核和后续网络公式所需的表示方式；前置补充。</span></p><p>[3,1] 与 [1,3] 的两个数相同，但前者表示边缘强、颜色弱，后者相反。把多列或多行数整齐排成表，称为 Matrix（矩阵）；后文的2×2卷积核，就是2行2列的权重表。矩阵的形状先写行数再写列数，不能只数元素总个数。</p></details><p>课堂的红车、蓝车例子很有帮助：颜色变化让RGB数值大幅改变，但对象仍是车。一个适合车辆识别的表示应捕捉轮廓、部件与结构，减少对无关颜色的依赖；若任务改成识别车身颜色，就不能丢弃颜色。这说明“好的表示”相对于任务而言，并非越抽象越好。</p>
+<p>不同领域的输入可以是 Pixels（像素）、Words（词）、Waveforms（波形）、Game states（游戏状态），课堂还提到 DNA/RNA 序列。神经网络把不同形式转换成适于计算的表示，因此同一套学习思想能跨领域使用。课件用 ICLR（International Conference on Learning Representations，国际学习表示会议）的名称强调此概念地位，会议历史本身不是技术前提。</p>
+<p><strong>重要限定：</strong>表示学习不等于“只把维数升高”。表示可以扩展、压缩、重组信息；关键是学出有助于任务的结构。Compression（压缩）、Abstraction（抽象）、Conceptualization（概念化）是可能的作用，不是要求每一层都同时发生的操作。</p>
+<p class="source">来源：［Week1_lecture.pdf，第13、15、18–19页；Week1_Intro&amp;lecture_transcript.txt，Part 1 21:53–24:23、29:36–32:39］。</p>
+<p class="memory-cue">记忆线索：好特征取决于任务需要保留什么。</p><div class="checkpoint"><p><strong>理解检查：</strong>识别车的类别和识别车的颜色，是否都应该忽略颜色？</p><details><summary>查看解析</summary><div class="answer"><p>不应。颜色对前一任务可是不重要的变化，对后一任务却是答案本身；表示不能脱离任务评价。</p></div></details></div></article>
+<article>
+<h3 id="xor">Exclusive OR（异或，XOR）：为什么需要非线性表示？</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：这个最小例子说明，层数和维数只有配合合适的非线性变换才有意义。</span></div><p>XOR 的规则是：两个输入不同则输出1，相同则输出0。因此(0,0)与(1,1)是一类，(0,1)与(1,0)是另一类。在二维平面上，两类各占正方形的一条对角线，无法用一条直线把它们分到两侧。</p>
+<p><strong>教学推导：</strong>假设能用分数 <math><mrow><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>b</mi></mrow></math> 的正负严格分开。两个正例要求 <math><mrow><msub><mi>w</mi><mn>1</mn></msub><mo>+</mo><mi>b</mi><mo>&gt;</mo><mn>0</mn></mrow></math> 和 <math><mrow><msub><mi>w</mi><mn>2</mn></msub><mo>+</mo><mi>b</mi><mo>&gt;</mo><mn>0</mn></mrow></math>，相加得 <math><mrow><msub><mi>w</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><mi>b</mi><mo>&gt;</mo><mn>0</mn></mrow></math>。两个负例又要求 b&lt;0 与 w₁+w₂+b&lt;0，相加得到同一个量小于0，矛盾。</p>
+<p>课堂提出把点映射到更高维。下面给出一个具体可算的<strong>教学示例</strong>：添加非线性特征 x₁x₂，令 φ(x)=(x₁,x₂,x₁x₂)，再计算分数 s=x₁+x₂−2x₁x₂。四个输入的结果如下：</p>
+<div class="table-wrap"><table><thead><tr><th>输入</th><th>新特征 x₁x₂</th><th>分数 s</th><th>s&gt;0.5 的分类</th></tr></thead><tbody><tr><td>(0,0)</td><td>0</td><td>0</td><td>0</td></tr><tr><td>(0,1)</td><td>0</td><td>1</td><td>1</td></tr><tr><td>(1,0)</td><td>0</td><td>1</td><td>1</td></tr><tr><td>(1,1)</td><td>1</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>现在一个平面就能按分数分开两类。改变的是表示中的可分性；若只是把第三维全补0，问题并未解决。相应地，多层线性变换仍可合成一个线性变换，不能靠“多叠几层线性层”解决 XOR。课件对单层 Perceptron（感知机）的限制，不能推广成“所有神经网络都无法处理 XOR”。</p>
+<p class="source">来源：［Week1_lecture.pdf，第14页；Week1_Intro&amp;lecture_transcript.txt，Part 1 19:52–21:43］。代数证明与φ构造为教学补充。</p>
+<p class="memory-cue">记忆线索：改变可分性靠合适的非线性，不靠空加维数。</p><div class="checkpoint"><p><strong>理解检查：</strong>给四个XOR点都补第三坐标0，能用平面分开吗？</p><details><summary>查看解析</summary><div class="answer"><p>不能。所有点仍在同一平面上，其上的线性分界仍等价于原来的直线；新增乘积特征才改变了可分性。</p></div></details></div></article>
+<article>
+<h3 id="state-space">State space（状态空间）：为何不能逐个记住所有输入？</h3>
+<div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：解释表示学习为什么需要概括规律，而不能依赖枚举。</span></div><p>19×19围棋盘有361个位置，每处先粗略按“黑、白、空”三种状态计数，得到 <math><msup><mn>3</mn><mn>361</mn></msup></math> 种配置。这是忽略合法棋局规则的组合上界，不是可达合法局面的精确数。一张640×480的8位RGB图有3×640×480个通道数值，每个数有256种取值，因此可能数组数为 <math><msup><mn>256</mn><mrow><mn>3</mn><mo>×</mo><mn>640</mn><mo>×</mo><mn>480</mn></mrow></msup></math>。</p>
+<p>数字巨大意味着“为每个完整输入存一个答案”不现实，并不意味着计算机不能读取单张图像。学习的价值在于复用规律：边缘、局部形状、棋形等结构能在许多不同输入中重复出现。模型从有限样本学出可复用的特征，才能对新输入作出判断。</p>
+<p class="source">来源：［Week1_lecture.pdf，第16页；Week1_Intro&amp;lecture_transcript.txt，Part 1 24:36–27:12］。合法状态与单张输入处理的区分为教学补充。</p>
+</article>
+<article>
+<h3 id="handcrafted">Handcrafted features（手工特征）到 Learned features（学习得到的特征）</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：解释深度学习改变了哪些步骤，以及Backpropagation为何处于训练流程的中心。</span></div><p>第18–19页把旧流程逐步展开：像素→边缘→Histogram（直方图）→编码/聚类→Classifier（分类器）。边缘描述明暗变化，直方图把一片区域中的局部模式汇总。图中 <strong>Scale-invariant feature transform（尺度不变特征变换，SIFT）</strong> 与 <strong>Histogram of oriented gradients（方向梯度直方图，HOG）</strong> 都利用局部明暗变化的方向组织描述，使分类不必直接比较全部原始像素。这里借这些方法理解“研究者先设计特征加工步骤”的思想，不要求推导每一种算法。</p>
+<p>学习参数时，需要知道把某个参数轻微增大，会让误差上升还是下降、变化多快。把各参数的这种局部影响列成一组数，称为 Gradient（梯度）。稍后的反向传播知识块会把“预测→算误差→算梯度→更新”完整算一遍。</p><p><strong>教学补充：读懂图中后续编码步骤。</strong><strong>K-means（K均值聚类）</strong>把相似局部特征归到K组，用代表性中心概括它们；<strong>Sparse coding（稀疏编码）</strong>用少量基础模式的组合表达一个特征。<strong>Fisher vector（Fisher向量）</strong>汇总局部特征相对已学统计模型的变化信息，<strong>Vector of locally aggregated descriptors（局部聚合描述向量，VLAD）</strong>则汇总局部描述子与对应聚类中心的差值。它们是图中可选的编码方式，作用是把许多局部观测变成便于分类的整体表示，并非必须依次使用的四个步骤。</p>
+<p>深度学习用通用的可学习模块替代大量手工特征步骤，让数据决定参数。<strong>Backpropagation（反向传播）</strong>从输出误差出发，用链式法则计算每个参数如何影响误差；Optimization（优化）再按这些梯度更新参数。前者负责“算该往哪里改”，后者负责“实际怎样改”，两者不是同一个操作。人仍需决定任务、数据、模型结构和训练目标，不能把“减少领域特征工程”理解为完全不需要人的设计。</p>
+<div class="worked-example"><strong>前置补充：一次训练循环。</strong>把一张标为“狗”的图送入网络→得到各类分数→用 Loss（损失）衡量结果与标签的差距→反向计算梯度→更新权重。常见更新写成 <math><mrow><msub><mi>θ</mi><mtext>new</mtext></msub><mo>=</mo><msub><mi>θ</mi><mtext>old</mtext></msub><mo>−</mo><mi>η</mi><msub><mo>∇</mo><mi>θ</mi></msub><mi>L</mi></mrow></math>，θ表示参数，η&gt;0是学习率，∇θL是损失对参数的梯度。<strong>重要性：★★★★☆ · 4/5｜理由：后文的梯度消失与残差连接都依赖这一训练概念。</strong>例如某参数梯度为2、学习率0.01，则参数减小0.02；这只代表当前小步的下降方向，不保证一步到最优。</div>
+<p class="source">来源：［Week1_lecture.pdf，第18–21、25页；Week1_Intro&amp;lecture_transcript.txt，Part 1 29:36–34:16］。描述子与编码的作用说明为教学补充；训练循环及更新式为前置补充。</p>
+<p class="memory-cue">记忆线索：手工流程先规定特征规则，学习流程用误差调整参数。</p><div class="checkpoint"><p><strong>理解检查：</strong>反向传播算出了梯度但未更新权重，模型会因此改变预测吗？</p><details><summary>查看解析</summary><div class="answer"><p>在同样输入和确定性计算下不会。算梯度只获得调整方向，参数更新后函数才会改变。</p></div></details></div><div class="table-wrap"><table><thead><tr><th>本块独立术语</th><th>当前范围的重要性与理由</th></tr></thead><tbody><tr><td>SIFT</td><td>★★☆☆☆ · 2/5｜理由：说明人工描述子可以围绕局部变化设计。</td></tr><tr><td>HOG</td><td>★★☆☆☆ · 2/5｜理由：理解梯度方向汇总这一类手工表示。</td></tr><tr><td>K-means</td><td>★★☆☆☆ · 2/5｜理由：理解把大量局部描述归为少数代表的作用。</td></tr><tr><td>Sparse coding</td><td>★★☆☆☆ · 2/5｜理由：认识以少量基础模式组合表达特征的选择。</td></tr><tr><td>Fisher vector</td><td>★☆☆☆☆ · 1/5｜理由：辨认原图中的统计编码分支，不影响本周深网主线。</td></tr><tr><td>VLAD</td><td>★☆☆☆☆ · 1/5｜理由：辨认按聚类中心汇总残差的编码分支。</td></tr></tbody></table></div></article>
+<article>
+<h3 id="scaling">Depth and scale（深度与规模）：更强的表示从哪里来？</h3>
+<div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：把历史案例转化为“多层组合”的动机，同时避免把规模趋势误读为无条件保证。</span></div><p>第17页用围棋网络的 Elo rating（Elo等级分）比较不同架构，纵轴越高表示该比较中的棋力越强。图中更深残差网络的柱更高，课堂由此引出：增加网络容量与可学习层次，可能支持更强表示。课件引用 AlphaGo Zero 的“无人工棋谱知识”与 AlphaStar 的星际争霸研究，说明表示学习也服务于决策任务；这不意味着模型完全没有规则、算法或人类设计。</p>
+<p>课堂还联系 Scaling（规模扩展）：模型参数、训练数据与计算资源是不同维度，不能只说“模型越大越好”。其中，更多训练数据意味着学习时观察更多样本；更多 Inference-time computation（推理时计算）则是在使用已有模型回答问题时投入更多计算，两者并非同一件事。教师用这张围棋图介绍扩大规模的经验趋势，但图中比较本身不足以证明任何任务只要加深就一定提高，也不能将多个架构差异统统归因为层数。后面的 ResNet 退化实验恰好说明，更多层如果难以优化，训练结果会更差。</p>
+<p class="source">来源：［Week1_lecture.pdf，第17、19、26–27页；Week1_Intro&amp;lecture_transcript.txt，Part 1 27:18–29:29］。这里只保留课堂规模直觉，不沿用转录中不可靠的GPT版本与历史年份说法。</p>
+</article>
+</section>
+
+<section>
+<h2 id="cnn">Convolutional neural network（卷积神经网络，CNN）：逐层学会看图</h2>
+<p class="chapter-guide">沿着一张手写数字图走过各层，把局部规则、空间尺寸与分类结果接起来。</p><article>
+<h3 id="convolution" data-aliases="CNN|卷积核|权重共享">Convolution（卷积）：局部连接与空间权重共享</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：这是LeNet及后续视觉网络的基本运算，也为序列卷积提供直觉。</span></div><p><strong>Fully connected layer（全连接层）</strong>让一个输出神经元与全部输入相连；<strong>Locally connected layer（局部连接层）</strong>只看输入的一小块。卷积在局部连接之上再加入 <strong>Spatial weight sharing（空间权重共享）</strong>：同一组权重在不同位置重复使用。这样，一种边缘出现在左上角或右下角时，可以由同一套检测规则识别。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p><strong>Kernel（卷积核）</strong>是执行局部加权求和的参数数组。<strong>Feature map（特征图）</strong>是该组规则在各位置的响应。多个输出 Channel（通道）可学习不同模式；一个输出通道的核通常覆盖所有输入通道，并在空间中滑动。把“输出6个通道”理解为“采用6组输出特征规则”，比“复制图像6次”更准确。</p>
+<div class="worked-example"><strong>教学示例：同一个核在两个位置计算。</strong>单通道局部区域为 <math><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable><mo>]</mo></mrow></math>，核为 <math><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>−1</mn></mtd></mtr></mtable><mo>]</mo></mrow></math>，偏置为0，响应是1×1+2×0+3×0+4×(−1)=−3。滑到下一处时仍用这四个权重，输入值改变，响应可以改变。这里采用深度学习惯用的不翻转核的计算约定。</div>
+<p>局部连接减少单个输出要看的输入数量；权重共享进一步减少独立参数。教学例中，单通道5×5核有25个权重，加一个偏置是26个参数；用于6个输出通道时是6×26=156。它们不因核在图上滑动几百次就变成几百套独立参数。共享适合“同一种局部模式可能出现在不同位置”的情境，但并不意味着整张图的位置关系可以全部忽略。</p>
+<p class="source">来源：［Week1_lecture.pdf，第21–22页；Week1_Intro&amp;lecture_transcript.txt，Part 1 34:29–36:25］。数值计算和参数计数为教学补充。</p>
+<p class="memory-cue">记忆线索：同一套局部规则在各处重复使用。</p><div class="checkpoint"><p><strong>理解检查：</strong>一组5×5核从左上滑到右下，独立权重数会增加吗？</p><details><summary>查看解析</summary><div class="answer"><p>不会。空间权重共享重复使用原来的25个权重；输入不同会使响应改变，但没有新增参数。</p></div></details></div></article>
+<article>
+<h3 id="pooling">Pooling（池化）：缩小特征图，保留局部摘要</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：理解空间尺寸变化、局部鲁棒性及信息损失，才能读懂CNN结构。</span></div><p>池化把一个区域压成一个数。<strong>Max pooling（最大池化）</strong>保留区域内最大响应，回答“这里最强的特征有多强”；<strong>Average pooling（平均池化）</strong>保留平均响应，描述该区域整体强度。课件用4×4输入、2×2窗口、步长2，把四个不重叠区域各压成一个数，得到2×2输出。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p>完整算一遍：左上[2,3,5,−2]最大值5、均值(2+3+5−2)/4=2；右上[2,0,2,8]最大值8、均值3；左下[−1,−6,−4,−5]最大值−1、均值−4；右下[7,3,4,2]最大值7、均值4。因此最大池化输出 <math><mrow><mo>[</mo><mtable><mtr><mtd><mn>5</mn></mtd><mtd><mn>8</mn></mtd></mtr><mtr><mtd><mn>−1</mn></mtd><mtd><mn>7</mn></mtd></mtr></mtable><mo>]</mo></mrow></math>，平均池化输出 <math><mrow><mo>[</mo><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>−4</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable><mo>]</mo></mrow></math>。</p>
+<p>课堂举例：左上块中的2轻微变成1或4，最大值仍为5，所以结果不变。这是有限条件下的鲁棒性：若2变成6，或最大元素跨过窗口边界，结果就可能改变。池化可降低计算量、弱化精确位置差异，但会丢失细节；不能宣称它对任意扰动或任意平移都不变。这里的下采样也不同于后文从概率分布 Sampling（采样）生成新样本。</p>
+<p class="source">来源：［Week1_lecture.pdf，第23页；Week1_Intro&amp;lecture_transcript.txt，Part 1 36:33–38:29］。</p>
+<p class="memory-cue">记忆线索：最大值摘要忽略一部分变化，也丢掉一部分细节。</p><div class="checkpoint"><p><strong>理解检查：</strong>把窗口[2,3,5,−2]的2改为6，最大池化仍为5吗？</p><details><summary>查看解析</summary><div class="answer"><p>不再是5，而是6。只有扰动后的数仍不超过最大值等条件成立，输出才保持不变。</p></div></details></div></article>
+<article>
+<h3 id="lenet">LeNet（LeNet网络）：从32×32图像走到10个类别</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：这是把层、通道、尺寸与分类输出连接起来的完整例子。</span></div><p>课件以手写数字识别说明CNN。输入是灰度图，所以尺寸写成 Height × Width × Channel（高×宽×通道）时为32×32×1。卷积核会沿空间滑动，空间尺寸取决于核大小、Padding（填充）和 Stride（步长），而输出通道数由这一层的设计决定。</p>
+<div class="math-display"><math display="block"><mrow><msub><mi>H</mi><mtext>out</mtext></msub><mo>=</mo><mo>⌊</mo><mfrac><mrow><msub><mi>H</mi><mtext>in</mtext></msub><mo>+</mo><mn>2</mn><mi>P</mi><mo>−</mo><mi>K</mi></mrow><mi>S</mi></mfrac><mo>⌋</mo><mo>+</mo><mn>1</mn></mrow></math></div>
+<p>这是用于本例的<strong>教学补充公式</strong>，假设没有空洞卷积：H是高度，K为核高度，P为两端各补的像素数，S为步长，向下取整符号表示只能放完整的窗口；宽度同样计算。第一层K=5、P=0、S=1，因此(32−5)/1+1=28。它不是32除以5，而是在数核能够合法放置的位置。</p>
+<div class="table-wrap"><table><thead><tr><th>步骤</th><th>操作及本例条件</th><th>输出形状</th><th>为什么</th></tr></thead><tbody><tr><td>输入</td><td>灰度图</td><td>32×32×1</td><td>一个颜色强度通道</td></tr><tr><td>卷积1</td><td>5×5，6输出通道，步长1，无填充</td><td>28×28×6</td><td>32−5+1=28</td></tr><tr><td>池化1</td><td>2×2，步长2</td><td>14×14×6</td><td>空间减半，通道不变</td></tr><tr><td>卷积2</td><td>5×5，16输出通道，步长1，无填充</td><td>10×10×16</td><td>14−5+1=10</td></tr><tr><td>池化2</td><td>2×2，步长2</td><td>5×5×16</td><td>空间再减半</td></tr><tr><td>展平与全连接</td><td>400个数→120→84→10</td><td>10个分数</td><td>最终对应数字0–9</td></tr></tbody></table></div>
+<p><strong>Flatten（展平）</strong>只是把5×5×16=400个数重新排列为向量，并不自行学习特征。课件这里使用全连接简化讲解，把空间特征汇合为120、84和10维；这应理解为本课示意架构，不把图中历史LeNet的每个细节都等同于现代实现。第24页原版底部文字重叠，表格按其可提取形状和相邻页恢复，未沿用转录中的“40×40”“24”等误识别数字。</p>
+<p class="source">来源：［Week1_lecture.pdf，第21、24–25页；Week1_Intro&amp;lecture_transcript.txt，Part 1 38:44–41:31］。</p>
+<p class="memory-cue">记忆线索：空间尺寸数窗口，通道数量数输出规则。</p><div class="checkpoint"><p><strong>理解检查：</strong>32×32输入用3×3、步长1、无填充卷积并输出8通道，形状是什么？</p><details><summary>查看解析</summary><div class="answer"><p>一条边有32−3＋1＝30个合法位置，所以为30×30×8；8由输出通道配置给出，不由30推出来。</p></div></details></div></article>
+<article>
+<h3 id="softmax" data-aliases="归一化|概率|logits">Logit（未归一化分数）与 Softmax（软最大归一化）</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：解释网络最后10个数字如何成为可比较的类别概率，后面注意力权重也会使用Softmax。</span></div><p>全连接层最后产生10个 Logits（未归一化分数），它们可以为负，也不必相加为1。Softmax 先取指数，使每个值为正，再除以全部指数之和：</p>
+<p>公式里的指数是把任意分数变成正数的一种规则。e约为2.718，e的0次方为1；ln是这一规则的反向运算，因此 e<sup>ln 3</sup>＝3。分母把所有正数加起来，再按各自份额分配总量1。</p><details class="prerequisite"><summary>基础补充：Exponential and logarithm（指数与对数）</summary><p class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span><span>理由：帮助读懂Softmax例子，不必先学完整微积分；前置补充。</span></p><p>2³＝2×2×2＝8，指数表示倍乘；对数反问“底数要取几次方才得到给定数”。ln 3的意思是“e要取多少次方才得到3”，所以指数与ln在正数范围内互相抵消。负分数的指数仍为正，例如 e<sup>−1</sup>＝1/e。Softmax并不要求原分数非负。</p></details><div class="math-display"><math display="block"><mrow><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>k</mi></msub></msup><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></munderover><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow></math></div>
+<p>zₖ是第k类分数，C是类别数（LeNet例子为10），pₖ是归一化后的概率，所有pₖ之和为1。<strong>教学示例：</strong>简化成两个类别，分数是ln3和0，取指数得到3和1，再分别除以4，得到0.75与0.25。更高分数得到更大概率，但模型的高概率仍可能判断错误；这些是模型输出，不是真实世界正确率的保证。</p>
+<p class="source">来源：［Week1_Intro&amp;lecture_transcript.txt，Part 1 41:16–41:31；Week1_lecture.pdf，第24页分类输出］。公式与两类例子为教学补充。</p>
+<p class="memory-cue">记忆线索：先把分数变正，再按份额分配总概率1。</p><div class="checkpoint"><p><strong>理解检查：</strong>把两个logit同时加5，概率会变吗？</p><details><summary>查看解析</summary><div class="answer"><p>不变。所有指数都乘同一正数e⁵，分子分母一起约掉；类别间的分数差才影响比例。</p></div></details></div></article>
+<article>
+<h3 id="alexnet">AlexNet（AlexNet网络）：数据、模型与计算一起扩大</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：说明深度学习进展来自架构与训练条件的配合，而不是记住一串网络年份。</span></div><p>课件从 LeNet 转到2012年的 AlexNet：ImageNet 训练图像约128万、1000类，模型约6000万参数、65万个神经元。它保持卷积、池化、全连接的基本结构，但更深、通道更多，并结合GPU训练、ReLU、Dropout与数据增强。<strong>Depth（深度）</strong>增加可组合的层次，<strong>Width（宽度）</strong>增加同层可学习的特征种类；二者也增加资源需求，并可能增加训练难度。</p>
+<p>课件将LeNet段的数据描述为“MNIST，50,000 images，10 classes”，用来对比规模；该50,000不是标准MNIST全部训练集的数量。<strong>外部核实：</strong><a href="https://yann.lecun.org/exdb/publis/pdf/bengio-lecun-07.pdf" rel="noopener noreferrer">Bengio与LeCun原文（MNIST数据说明）</a>给出60,000训练样本、10,000测试样本。50,000可能对应另划验证集后的训练子集，但所给资料未交代，不能替老师补造划分。课件的历史页还并列1989、1998文献，宜视为卷积网络发展线索，而非断言1989模型即使用后来标准MNIST。</p>
+<p class="source">来源：［Week1_lecture.pdf，第25–27页；Week1_Intro&amp;lecture_transcript.txt，Part 1 41:40–42:46、Part 2 00:05–01:33、04:37–06:51］。转录的1600万参数按第26页6000万校正。</p>
+<p class="memory-cue">记忆线索：规模同时涉及数据、模型和计算。</p><div class="checkpoint"><p><strong>理解检查：</strong>只把网络参数数目加倍，能保证复现AlexNet的提升吗？</p><details><summary>查看解析</summary><div class="answer"><p>不能。数据量、训练方法和计算条件都参与结果；单一规模改变不能保证学习成功。</p></div></details></div></article>
+<article>
+<h3 id="parallelism">Data parallelism（数据并行）与 Model parallelism（模型并行）</h3>
+<div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：理解GPU如何支持规模扩展，避免把分数据与分模型混为一谈。</span></div><p><strong>Mini-batch（小批量）</strong>是一次训练更新使用的一组样本。课堂用10张图、两张GPU解释数据并行：每张GPU有模型副本，各处理5张图，再汇总梯度，形成一致的参数更新。重点是“相同模型处理不同数据”，不是训练两个永不交流的模型。</p>
+<p>模型并行则把模型的不同部分分到设备上，需要在设备间传递中间结果。例如上一部分在GPU1得到特征，下一部分在GPU2接着计算。第26页双分支图用于说明AlexNet利用多GPU；课堂的10图例子是并行概念教学，不据此认定历史实现等同任意现代数据并行框架。</p>
+<p>课堂顺带提到 Tensor parallelism（张量并行，拆分一个大运算的张量计算）和 Pipeline parallelism（流水线并行，按阶段分布模型并组织批次流动）。这两者本周只建立用途认识：都是让大模型适配多设备的方法；实现、通信与调度留待相关课程，不从含混转录展开细节。</p>
+<p class="source">来源：［Week1_lecture.pdf，第26页；Week1_Intro&amp;lecture_transcript.txt，Part 2 01:41–03:36］。</p>
+<div class="table-wrap"><table><thead><tr><th>本块独立术语</th><th>当前范围的重要性与理由</th></tr></thead><tbody><tr><td>Data parallelism</td><td>★★★☆☆ · 3/5｜理由：区分相同模型处理不同数据。</td></tr><tr><td>Model parallelism</td><td>★★★☆☆ · 3/5｜理由：区分把模型计算分布到设备。</td></tr><tr><td>Tensor parallelism</td><td>★★☆☆☆ · 2/5｜理由：认识单个运算也可以分到多设备。</td></tr><tr><td>Pipeline parallelism</td><td>★★☆☆☆ · 2/5｜理由：认识按阶段安排大模型计算的用途。</td></tr></tbody></table></div></article>
+<article>
+<h3 id="relu">Activation function（激活函数）：非线性与梯度传播</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：它既决定多层网络是否能表达非线性关系，也直接影响深层网络能否得到训练信号。</span></div><p>层间激活函数对加权和做非线性变换。课件比较 <strong>Sigmoid（S形函数）</strong> 与 <strong>Rectified linear unit（修正线性单元，ReLU）</strong>：</p>
+<p>这里的 Derivative（导数）可以先理解为“输入轻微改变，输出会跟着改变多少”。在直线 y＝3x 上，x增加0.01会使y增加0.03，变化倍率就是3；在越来越平的曲线上，变化倍率越来越接近0。</p><details class="prerequisite"><summary>基础补充：Derivative and chain rule（导数与链式法则）</summary><p class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：说明多层小变化为什么相乘，支撑梯度消失的解释；前置补充。</span></p><p>设中间量u＝2x，输出y＝3u。x增加δ时，u增加2δ，y再增加3×2δ，总倍率为6。链式法则就是把一连串局部变化倍率相乘。一般曲线的倍率在不同输入处不同，因此导数描述的是当前附近的变化。多参数的梯度则把“只改变每一个参数时的局部影响”依次列起来。</p></details><div class="math-display"><math display="block"><mrow><mi>σ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>x</mi></mrow></msup></mrow></mfrac><mo>,</mo><mspace width="1em"></mspace><mi>ReLU</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mo>{</mo><mtable columnalign="left"><mtr><mtd><mn>0</mn></mtd><mtd><mtext>若 x ≤ 0</mtext></mtd></mtr><mtr><mtd><mi>x</mi></mtd><mtd><mtext>若 x &gt; 0</mtext></mtd></mtr></mtable></mrow></math></div>
+<p>Sigmoid把输入压到0与1之间，两端逐渐变平，其导数为σ(x)[1−σ(x)]。当x很大或很小时，导数接近0，反向传播时多层小数相乘，前面层收到的梯度容易变小。比如每层传回0.1倍，连续5层就只剩原来的0.00001倍，这个教学例说明小梯度可以累积衰减。</p>
+<p>ReLU在正区间是直线，导数为1，不会在这一段因饱和而压小梯度；负区间输出0、导数0。所以ReLU有利于训练，但不能保证所有神经元都有非零梯度，负区间仍可能长期不激活，零点导数还需实现约定。课堂把Sigmoid在±5外说成“zero”，应理解为数值很小而非数学上严格为零。</p>
+<p>第27页明确比较的是旧激活与ReLU，因此不能沿用转录中“LeNet没有激活函数”的说法。课堂还提到其他激活函数名称，但本周无需猜补误识别的列表；要抓住的是“非线性表达＋梯度传递”两种作用。</p>
+<p class="source">来源：［Week1_lecture.pdf，第26–27页；Week1_Intro&amp;lecture_transcript.txt，Part 2 03:43–06:25］。导数和连乘例子为教学补充。</p>
+<p class="memory-cue">记忆线索：ReLU保留正侧的变化，负侧仍可能切断梯度。</p><div class="checkpoint"><p><strong>理解检查：</strong>x＝−2时ReLU为0，是否说明所有网络权重也变成0？</p><details><summary>查看解析</summary><div class="answer"><p>不是。被置零的是当前激活输出；参数仍存在，也可能在其他输入或训练更新后产生正激活。</p></div></details></div></article>
+<article><h3 id="backpropagation" data-aliases="BP|gradient|梯度下降">Backpropagation and optimization（反向传播与优化）</h3><div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：需要先看清参数怎样改变输出和损失，才读得懂后面的梯度传播与残差。</span></div><p>卷积里的权重并不是每次都由人填入。训练要回答：当前预测哪里错了，改变哪个权重能减轻这个错误？先用一个权重的模型把这件事算清楚。</p><div class="worked-example"><span class="callout-title">教学示例：把预测从2向目标3靠近</span><p>设输入x＝2，模型输出ŷ＝wx，目标y＝3，当前w＝1。前向计算得ŷ＝2。用平方误差L＝(ŷ−y)²衡量差距，当前L＝1；平方让正负方向的误差都产生非负代价。</p><p>先看输出的影响：L＝(ŷ−3)²在ŷ＝2附近的变化倍率是2(2−3)＝−2，表示略微增大预测会降低损失。再看权重的影响：ŷ＝2w，w改变一点会让ŷ改变两倍。因此损失对w的梯度是−2×2＝−4。反向传播就是沿计算关系把这样的局部影响传回来。</p><div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><mi>w</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><mover><mi>y</mi><mo>^</mo></mover></mrow></mfrac><mo>·</mo><mfrac><mrow><mo>∂</mo><mover><mi>y</mi><mo>^</mo></mover></mrow><mrow><mo>∂</mo><mi>w</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mo>(</mo><mover><mi>y</mi><mo>^</mo></mover><mo>−</mo><mi>y</mi><mo>)</mo><mi>x</mi><mo>=</mo><mo>−</mo><mn>4</mn></math></div><p>接下来才是优化：选学习率η＝0.1，用w新＝w旧−η×梯度，得到1−0.1×(−4)＝1.4。重新前向计算得到2.8，损失变为(2.8−3)²＝0.04，确实比1小。这不是每次更新都成功的保证：若η过大，就可能跨过最低处，甚至使损失上升。</p></div><p>这里∂表示在其他输入保持不变时，只改变所标变量的局部影响。多层网络把很多乘法、加法与激活连接起来；反向传播负责算各参数的影响，优化器负责按某种规则更新。把二者分开，才能理解“有好解”为什么不等于“训练容易找到好解”。</p><p class="source">来源：Week1_lecture.pdf，第19、21、25、37–40页给出反向传播及传播尺度主线；本块是为理解这些内容补写的可独立复算教学示例，平方误差并非课件指定的分类训练损失。</p><p class="memory-cue">记忆线索：先算每个参数的影响，再按学习率迈一小步。</p><div class="checkpoint"><p><strong>理解检查：</strong>示例中若η＝1，新权重、预测、损失是什么？</p><details><summary>查看解析</summary><div class="answer"><p>w新＝1−1×(−4)＝5，预测10，损失49。梯度方向正确但步子过大，结果会比原来更差。</p></div></details></div></article><article>
+<h3 id="regularization">Dropout（随机失活）与 Data augmentation（数据增强）</h3>
+<div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：这些训练方法解释为何更大模型仍需要控制对训练样本的过度依赖。</span></div><p><strong>Overfitting（过拟合）</strong>指模型在训练数据上表现很好，却不能同样好地泛化到未见数据。Dropout在训练中随机将部分单元输出置零，促使网络不能始终依赖固定的一小组特征组合；课件用“网络内部集成”表达其直觉。推理时通常不再随机丢弃，训练/推理的尺度应按采用的实现约定匹配。本周理解作用即可，无需把它展开成完整概率推导。</p>
+<p>数据增强通过 <strong>Label-preserving transformation（保标签变换）</strong>产生输入变体，例如在对象仍清晰可辨时裁剪或调整亮度。条件是标签必须保持：把一张手写6旋转成看似9，却仍标6，就可能破坏任务含义。它不是凭空增加独立事实，而是把对任务合理的不变性加入训练。</p>
+<p>两者分别改变训练中的模型使用方式和输入数据，目的都是改善泛化。第26页关于BN可能承担部分正则化作用的旁注，不构成“BN总能替代Dropout”的通用规则。</p>
+<p class="source">来源：［Week1_lecture.pdf，第26页；Week1_Intro&amp;lecture_transcript.txt，Part 2 04:21］。过拟合定义及标签反例为教学补充。</p>
+<div class="table-wrap"><table><thead><tr><th>本块独立术语</th><th>当前范围的重要性与理由</th></tr></thead><tbody><tr><td>Dropout</td><td>★★★☆☆ · 3/5｜理由：理解训练时改变单元参与方式。</td></tr><tr><td>Data augmentation</td><td>★★★☆☆ · 3/5｜理由：理解保标签变换改变训练输入。</td></tr><tr><td>Overfitting</td><td>★★★★☆ · 4/5｜理由：后文需要区分泛化差与训练拟合本身困难。</td></tr></tbody></table></div></article>
+<article>
+<h3 id="visualization">Feature visualization（特征可视化）：深层网络到底学到了什么？</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：提供理解分层抽象的具体证据，也为特征迁移建立动机。</span></div><p>如果只知道分类准确率，就仍不知道网络依赖哪些模式。课堂先回忆手工边缘滤波器：沿水平方向滑动[-1,0,1]，得到的是右侧像素减左侧像素，用来发现水平方向的明暗变化。<strong>教学示例：</strong>局部灰度[20,20,80]给出−20+0+80=60，比[20,20,20]得到的0更强；它响应水平变化，常对应竖直边缘，不能混淆“测量变化的方向”与“边缘延伸的方向”。对于人设计的核，这种响应可以直接解释。</p>
+<p>对学出来的核，第28页把问题改为：“什么输入会产生这个特征？”课件的简化流程是选择某个中间特征的激活，压掉其他位置，再映射回像素空间，观察哪些输入结构与它有关。这里是解释特征的可视化方法，不是把正常训练中的整个反向传播直接当成一张真实图像。</p>
+<p>第29–33页逐层展示 <strong>Features（特征的可视化）</strong> 与 <strong>Stimuli（引起激活的真实输入区域）</strong>。第一层偏向边缘与颜色；第二层出现纹理、角点与局部形状；第三层可看到更复杂的重复模式或身体部分；第四、第五层出现更具体的物体部件与语义模式。绿色方块只是标出当前观察哪一层，不是额外一种网络层。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p>为什么会出现这种变化？后面的层组合前面层的输出，一个更大的结构可以由多个较小结构构成；随着层数增加，表示能够整合更大范围的信息。图像支持“这些被观察特征呈现分层结构”的判断，不保证每个神经元都恰好对应一个人类概念，也不能只凭一张可视化证明模型推理永远正确。</p>
+<p class="source">来源：［Week1_lecture.pdf，第28–33页；Week1_Intro&amp;lecture_transcript.txt，Part 2 06:59–12:43］。差分滤波的数值计算为教学示例。</p>
+<p class="memory-cue">记忆线索：激活图是观察模型依赖模式的证据，不能当完整思考过程。</p><div class="checkpoint"><p><strong>理解检查：</strong>深层图里看见狗的部件，能断言这个通道只会响应狗吗？</p><details><summary>查看解析</summary><div class="answer"><p>不能。这是观察到的输入响应示例，并未检查所有可能输入；它可用于形成假设，但不是一对一概念词典。</p></div></details></div></article>
+<article>
+<h3 id="transfer">Transfer learning（迁移学习）：复用已经学会的表示</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：连接视觉网络的特征复用与后续大模型的预训练、微调思想。</span></div><p>边缘、纹理和部分形状可以服务于不止一个任务，因此无需为每个小数据集从随机参数重新开始。<strong>Pre-training（预训练）</strong>先在大规模数据上学习通用表示；<strong>Fine-tuning（微调）</strong>再使用目标任务数据调整已学参数。第34页用ImageNet预训练→小数据集微调说明，表示可以跨任务迁移。</p>
+<p><strong>教学示例：</strong>要区分少量校园树叶图片，先使用已有视觉模型提取特征，再替换适合树叶类别的输出层，并根据数据量调整部分或全部参数。前面学到的边缘与形状给新任务一个起点；新分类头负责目标类别，不能直接把ImageNet原来的类别当作树种答案。源任务与目标任务差异过大、微调数据太少等情况仍会限制效果。</p>
+<p>课堂联系语言模型：先通过大量文本预训练，再做 <strong>Supervised fine-tuning（监督微调，SFT）</strong>，用带示范答案的数据调整任务行为。相似之处是复用已有能力，不能据此认定视觉与语言模型的数据形式、目标函数都完全相同。</p>
+<p class="source">来源：［Week1_lecture.pdf，第34页；Week1_Intro&amp;lecture_transcript.txt，Part 2 13:07–14:25］。</p>
+<p class="memory-cue">记忆线索：保留已学表示，再为新目标调整。</p><div class="checkpoint"><p><strong>理解检查：</strong>ImageNet模型迁移到三个树种分类，原来的1000类输出能直接当树种吗？</p><details><summary>查看解析</summary><div class="answer"><p>不能。输出类别含义不同，需要合适的任务头并用目标数据训练；前面表示才是可复用的起点。</p></div></details></div></article>
+<article>
+<h3 id="vgg">VGG network（VGG网络）：用统一的小模块加深网络</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：展示模块化设计如何隔离“深度”的作用，并自然引出初始化问题。</span></div><p>VGG取名于牛津大学的 Visual Geometry Group（视觉几何组）。第35–36页的VGG不是靠每层都设计一种新运算，而是反复堆叠3×3卷积，采用规律的通道设置，比较11、13、16、19层等结构。这样能减少配置花样，使“增加深度是否有帮助”更容易被比较。多个带非线性的3×3模块既组合局部结构，也逐步扩大能看到的输入范围。</p>
+<p>课件的通道规则是：空间高、宽减半后，常把通道数加倍。<strong>教学解释：</strong>若输入、输出通道都翻倍，普通卷积的主要计算量近似与 H×W×K²×C<sub>in</sub>×C<sub>out</sub> 成正比；空间面积变为四分之一，通道乘积变为四倍，二者约相抵。因此“各阶段计算量相近”有条件，不是任意过渡层都精确相等。</p>
+<p>困难随深度出现：课件记载 Stage-wise training（逐阶段训练）的11→13→16→19层过程；课堂的具体例子是先训练11层网络，再用它作为增加两层后的13层版本的起点并继续训练，避免一开始就从随机参数训练更深结构的困难。这是当时训练条件下的经验，不代表所有VGG实现从零训练都必然失败。课件由此提出“需要更好的初始化”，把问题从“深网络能表达什么”推进到“怎样让深网络真正学会”。下一节依次讨论信号尺度、归一化和残差路径。</p>
+<p class="source">来源：［Week1_lecture.pdf，第35–36页；Week1_Intro&amp;lecture_transcript.txt，Part 2 14:37–17:08］。</p>
+<p class="memory-cue">记忆线索：重复小模块让深度更容易比较，也把训练困难暴露出来。</p><div class="checkpoint"><p><strong>理解检查：</strong>空间面积降到1/4、输入输出通道都翻倍，普通卷积主要计算量如何变化？</p><details><summary>查看解析</summary><div class="answer"><p>相同核大小下，1/4×2×2＝1，约保持不变；这比较的是条件匹配的卷积层，不能随意推广到所有过渡层。</p></div></details></div></article>
+<div class="checkpoint"><strong>理解检查：</strong>一个模型把卷积输出通道从6改成12，它的空间高宽是否一定改变？<details><summary>查看解析</summary><div class="answer"><p><strong>答案：</strong>不一定。在核大小、步长、填充不变时，空间尺寸可保持不变；增加的是每个位置的特征种类。再想一想：如果仅把所有线性层加深而不用非线性，为什么XOR仍不能解决？因为这些层可合成为一个线性变换。</p></div></details></div>
+</section>
+
+
+<section aria-labelledby="deep">
+<h2 id="deep">Deep network training（深层网络训练）：让网络真正学得动</h2>
+<p>前面看到，增加网络深度可以把简单运算组合成更复杂的表示。但“能够表达某个函数”和“训练算法能够找到这个函数”是两件事。本节沿着这个差别推进：先控制信号经过许多层后的尺度，再认识多分支结构与数据驱动的归一化，最后解释为什么让网络学习对输入的修正，可以帮助训练更深的模型。</p>
+
+<h3 id="signal-propagation">Signal propagation（信号传播）：为什么会消失或爆炸？</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：初始化、归一化与残差连接都在改善深层网络中的信息或梯度传播，理解这一问题才能理解这些方法的作用。</span></div><p>这里的 Signal（信号）有两个方向：Forward propagation（前向传播）把输入变成逐层特征；Backward propagation（反向传播）把损失对输出的影响传回早期层，告诉参数应如何更新。若每层都把尺度缩小一点，连续很多层后就可能几乎没有可用信号；若每层都放大一点，结果可能大到使训练不稳定。这分别对应 Vanishing signal（信号消失）与 Exploding signal（信号爆炸）。</p>
+<p>先用熟悉的两个数理解尺度：−2和2的均值是0，离均值的平方都是4，所以方差为4。若把每个数乘3，变为−6和6，方差变为36，扩大了3²＝9倍。网络每层都对数值做乘法与求和，因而需要检查这种尺度变化是否逐层累积。</p><details class="prerequisite"><summary>基础补充：Mean, variance and expectation（均值、方差与期望）</summary><p class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：方差是初始化和归一化用来衡量信号尺度的量；前置补充。</span></p><p>对本章一组等权数，均值是总和除以个数；方差是“每个数减均值、平方、再平均”。标准差是方差的正平方根，用原数据的尺度表示离散程度。Expectation（期望）是按概率加权的平均，用E表示。E[X²]先平方再平均，Var(X)先减均值再平方平均；若均值为0，两者相同，否则不同。Σ表示把各项相加，Π表示把各项相乘，下标说明从哪一项到哪一项。</p></details><p>课件先用一个线性全连接层说明。令输入有 <i>n</i> 个分量，输出有 <i>m</i> 个分量，权重矩阵为 <i>W</i>；暂时不考虑偏置和非线性。单个输出是 <i>n</i> 项加权输入的和：</p>
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>x</mi><mi>j</mi></msub></math></div>
+<p><strong>推导补充：</strong>为了得到课件的简式，采用初始化时的理想化假设：权重零均值、彼此独立且方差相同；权重与输入独立；输入分量零均值且有相同方差，并忽略不同项之间的相关性。这样交叉项的期望为零，一个乘积项的方差是权重方差乘以输入方差，<i>n</i> 项相加就得到：</p>
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Var</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi mathvariant="normal">Var</mi><mo stretchy="false">(</mo><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi>n</mi><mi mathvariant="normal">Var</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mi mathvariant="normal">Var</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math></div>
+<p>方差描述数值围绕平均值的波动大小；此处用它衡量一层信号的尺度。<i>n</i> 是 Fan-in（输入连接数），不是网络总层数。课件第38页“独立元素”的表述是简写，不能理解成输入、权重与由它们计算出的输出三者完全互相独立，也不能把上式当成任意相关数据都满足的恒等式。</p>
+<p>令第 <i>d</i> 层的前向缩放因子为 <i>c</i><sub>d</sub> = <i>n</i><sub>d</sub> Var(<i>w</i><sub>d</sub>)。前一层输出又是下一层输入，因此连续 <i>D</i> 层会产生乘积：</p>
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Var</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>D</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mrow><mo>[</mo><munderover><mo>∏</mo><mrow><mi>d</mi><mo>=</mo><mn>1</mn></mrow><mi>D</mi></munderover><msub><mi>c</mi><mi>d</mi></msub><mo>]</mo></mrow><mi mathvariant="normal">Var</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></math></div>
+<p>反向传播也会累乘权重。对于线性层，损失记作 ℒ，输入的梯度满足下式；此时每个输入节点接收来自 <i>m</i> 个输出节点的贡献，所以相应的方差因子变为 <i>m</i> Var(<i>w</i>)，而非前向的 <i>n</i> Var(<i>w</i>)。</p>
+<p class="source">反向方差的这一步同样是初始化近似：还需把传回的梯度分量视作近似不相关，并忽略它们与本层权重的依赖等条件。下面的链式梯度等式是线性层的精确关系，方差缩放因子则不是任意训练状态下的恒等式。</p><div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mo>∂</mo><mi>ℒ</mi></mrow><mrow><mo>∂</mo><msub><mi>x</mi><mi>j</mi></msub></mrow></mfrac><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mfrac><mrow><mo>∂</mo><mi>ℒ</mi></mrow><mrow><mo>∂</mo><msub><mi>y</mi><mi>i</mi></msub></mrow></mfrac></math></div>
+<p class="worked-example"><strong>教学示例：</strong>若每层方差因子为0.8，20层后的乘积约为0.0115；若每层为1.2，则约为38.34。每层看起来温和的变化会累积成很大的差异。消失通常指梯度变得极小，并不一定在数学上恰好等于零；爆炸也不一定立即溢出，但会让参数更新难以控制。</p>
+<p class="source">来源：［Week1_lecture.pdf，第37–39页；Week1_Intro&amp;lecture_transcript.txt，Part2，17:17–21:39］。逐项推导和数字例子为教学补充。</p>
+
+<p class="memory-cue">记忆线索：小幅缩放经过很多层，乘积会变得很不小。</p><div class="checkpoint"><p><strong>理解检查：</strong>每层方差因子0.5，连续4层后方差是原来的多少？</p><details><summary>查看解析</summary><div class="answer"><p>0.5⁴＝1/16。单层只减半，连续重复后已明显变小；这里讨论方差比例而非标准差比例。</p></div></details></div><h3 id="initialization" data-aliases="Xavier|Kaiming|He initialization">Network initialization（网络初始化）：选择合适的起点尺度</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：初始化决定训练开始时信号能否顺利传播，是把更深网络从头训练起来的重要条件。</span></div><p>Initialization（初始化）为训练前的权重指定初始值。这里的关键不只是“随机”，而是让随机值的尺度与输入连接数、激活函数相匹配。课件将 Xavier initialization（Xavier初始化）的线性情形概括为：</p>
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi><mi mathvariant="normal">Var</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mspace width="1em"></mspace><mo>⇒</mo><mspace width="1em"></mspace><mi mathvariant="normal">Var</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac></math></div>
+<p>这样单层前向方差的缩放因子约为1，多层相乘也不会仅因这一因素系统性变大或变小。例如一层有100个输入连接，所需权重方差为0.01，对应标准差0.1，不能把方差0.01误当成标准差。若输入与输出连接数不同，前向和反向的理想条件也不同；这里应把 <i>n</i> Var(<i>w</i>) = 1 理解为本课的简化尺度分析，不是所有 Xavier 实现与网络形状的完整定义。</p>
+<p>Kaiming initialization（何恺明初始化，也称He初始化）进一步考虑 ReLU 将负的激活截为零这一影响。课件给出的 ReLU 条件为：</p>
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi><mi mathvariant="normal">Var</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mspace width="1em"></mspace><mo>⇒</mo><mspace width="1em"></mspace><mi mathvariant="normal">Var</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>2</mn><mi>n</mi></mfrac></math></div>
+<p><strong>为什么多了2？</strong>把激活前的值记为 <i>z</i>。在以零为中心的对称分布假设下，正、负两半对平方平均值的贡献相同；ReLU 保留正半边，因此其输出平方的平均值约减半。权重尺度因子取2，就用2 × 1/2补偿这次损失。严格说，这里直接减半的是 Second moment（二阶矩），不是所有条件下的方差：</p>
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">E</mi><mo>[</mo><msup><mrow><mi mathvariant="normal">ReLU</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>]</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi mathvariant="normal">E</mi><mo>[</mo><msup><mi>z</mi><mn>2</mn></msup><mo>]</mo></math></div>
+<p>这是对课堂直觉的精化：ReLU 置零的是部分<strong>激活值</strong>，并不是把一半权重参数永久删除。初始化分析依赖独立性、对称性等假设；训练后这些条件可能变化，多分支网络也可能不满足简单逐层分析。初始化提供良好起点，并不保证整个训练过程都稳定。课件列出 <code>torch.nn.init.xavier_uniform_</code> 与 <code>torch.nn.init.kaiming_uniform_</code> 作为实现入口，本节不展开具体API参数。</p>
+<p class="source">来源：［Week1_lecture.pdf，第40页；Week1_Intro&amp;lecture_transcript.txt，Part2，21:50–23:47］。二阶矩解释、标准差换算及简化条件说明为教学补充；修正Week1_Intro&amp;lecture_transcript.txt，Part2 23:19 中“parameters”造成的概念混淆。</p>
+
+<p class="memory-cue">记忆线索：连接数越多，每条权重的起始波动通常要越小。</p><div class="checkpoint"><p><strong>理解检查：</strong>ReLU简化条件下fan-in从100变成400，权重方差怎样变？</p><details><summary>查看解析</summary><div class="answer"><p>从2/100＝0.02变为2/400＝0.005，是原来的1/4；标准差是原来的1/2。依赖本节初始化近似条件。</p></div></details></div><div class="table-wrap"><table><thead><tr><th>本块独立术语</th><th>当前范围的重要性与理由</th></tr></thead><tbody><tr><td>Xavier initialization</td><td>★★★★☆ · 4/5｜理由：控制线性近似下的初始传播尺度。</td></tr><tr><td>Kaiming initialization</td><td>★★★★☆ · 4/5｜理由：将ReLU截断对信号的影响纳入初始尺度。</td></tr></tbody></table></div><h3 id="inception">Inception（多分支卷积模块）：同时观察不同尺度</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：多分支是本课从单一路径网络走向更复杂模块的关键变化，也引出初始化假设不足与归一化的需求。</span></div><p>GoogLeNet（谷歌深度卷积网络，课件写作GoogleNet）采用 Inception 模块。同一输入被送往多个并行分支，例如1×1、3×3、5×5卷积以及池化。较小的卷积核聚焦较局部的关系，较大的卷积核可以直接整合更大的邻域；池化提供另一种局部汇总方式。模块把这些信息一起交给后续层学习如何利用。</p>
+<p>原图应从底部的 Previous layer（前一层）向上看：输入分开经过不同运算，最后到达 Filter concatenation（特征通道拼接）。只要空间高宽一致，拼接就可以把不同分支的通道接在一起。例如四个分支分别输出16、32、8、8个通道，拼接后为64个通道。这里是把通道并排保留，不能误认为把四份特征逐元素相加。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p>第42页展示后续 Inception 版本中不同卷积组合和分支模板。本周要求理解它们延续的三项设计：Multiple branches（多分支）、较短路径及拼接、Bottleneck（瓶颈结构）。教师明确不在本周逐一展开版本细节，所以不需要把示意图中每个版本当作独立架构背诵。</p>
+<p class="source">来源：［Week1_lecture.pdf，第41–42页；Week1_Intro&amp;lecture_transcript.txt，Part2，23:57–24:32、25:13–28:22］。通道数例子为教学示例。</p>
+
+<p class="memory-cue">记忆线索：多分支分别看，再沿通道拼接。</p><div class="checkpoint"><p><strong>理解检查：</strong>两个分支各有16通道，拼接和逐元素相加各有多少通道？</p><details><summary>查看解析</summary><div class="answer"><p>空间尺寸一致时，拼接得到32通道；逐元素相加得到16通道，并要求对应形状一致。合并操作不能混淆。</p></div></details></div><h3 id="bottleneck">Bottleneck（瓶颈结构）：先减少通道，再做昂贵卷积</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：它解释了网络表达能力、通道数和计算代价之间的联系，是看懂Inception结构的关键方法。</span></div><p>1×1卷积虽只覆盖一个空间位置，却仍会读取该位置的所有输入通道，对它们做加权组合。设置较少的输出通道，就能压缩每个位置的特征向量，同时保持空间高宽。Inception 在3×3或5×5卷积之前使用这样的通道压缩，减少后续昂贵运算需要处理的输入数量。</p>
+<p class="worked-example"><strong>教学示例，沿用课堂128→64通道的思路：</strong>假设最终需要128个输出通道，暂不计偏置。直接做3×3卷积需要3 × 3 × 128 × 128 = 147,456个权重。若先用1×1卷积将128通道变成64通道，第一步需要1 × 1 × 128 × 64 = 8,192个权重；再做3×3、64→128通道卷积，需要3 × 3 × 64 × 128 = 73,728个权重。合计81,920个，比原来少约44.4%。</p>
+<p>节省来自后一个卷积的输入通道减少，不是因为1×1“没有参数”。在输出空间尺寸相同的比较中，卷积的乘加运算量也相应减少。但压缩可能舍弃信息，因此这是带有取舍的结构设计；不能断言任意缩窄都不影响性能。课堂还将这一思路联系到后续轻量网络设计，本周未展开具体轻量架构。</p>
+<p class="source">来源：［Week1_lecture.pdf，第41–42页；Week1_Intro&amp;lecture_transcript.txt，Part2，26:43–28:22］。完整参数计算为教学补充。</p>
+
+<p class="memory-cue">记忆线索：先缩通道能省后段计算，但缩通道本身也有代价。</p><div class="checkpoint"><p><strong>理解检查：</strong>1×1卷积把128通道降到64，是否完全没有可学习参数？</p><details><summary>查看解析</summary><div class="answer"><p>有128×64＝8192个权重（忽略偏置）；核的空间尺寸虽小，但仍混合全部输入通道。</p></div></details></div><h3 id="batchnorm" data-aliases="BN|BatchNorm|批归一化">Batch Normalization（批归一化，BN）：根据当前数据调整特征尺度</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：BN是本课重要的训练稳定化方法，必须分清统计量、可学习参数与处理对象。</span></div><p>初始化在训练开始前设定权重尺度；Normalization（归一化）则对实际到达某层的特征做变换。第43页用“线性层→归一化→ReLU”展示插入位置，第44页指出复杂多分支网络很难直接套用简单初始化分析。第45页又把此前对图像输入做归一化的想法推进到网络内部：各层可以根据实际特征分别归一化。BN 的思路是：对每个需要归一化的特征，利用一个 Mini-batch（小批量）中的数值计算统计量，减去平均值，再除以标准差，最后允许网络学习新的缩放与平移。</p>
+<p>设参与同一次统计的数值为 <i>x</i><sub>1</sub> 到 <i>x</i><sub>B</sub>，<i>B</i> 是数值个数。Mean（均值）μ<sub>B</sub> 表示中心，Variance（方差）σ<sub>B</sub><sup>2</sup> 表示离散程度。完整写出统计和变换：</p>
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mi>B</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>B</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>B</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mspace width="1em"></mspace><msubsup><mi>σ</mi><mi>B</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mn>1</mn><mi>B</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>B</mi></munderover><msup><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>B</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></math></div>
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>x</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>B</mi></msub></mrow><msqrt><mrow><msubsup><mi>σ</mi><mi>B</mi><mn>2</mn></msubsup><mo>+</mo><mi>ε</mi></mrow></msqrt></mfrac><mo>,</mo><mspace width="1em"></mspace><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>γ</mi><msub><mover><mi>x</mi><mo>^</mo></mover><mi>i</mi></msub><mo>+</mo><mi>β</mi></math></div>
+<p><strong>数值稳定性补充：</strong>课件为了突出主线，将分母简写为标准差σ；上式加入很小的正数 ε，避免方差为零时除零。γ是 Scale（缩放参数），β是 Shift（平移参数），两者通过训练学习；μ与σ则由参与统计的输入算出。把这两类量混成“都是需要优化的权重”会误解BN。</p>
+<p>为什么归一化后还要缩放和平移？若每一层只能输出固定的零均值和单位尺度，可能限制后续计算。γ和β给模型重新选择有用尺度和中心的自由。它们并不是简单恢复所有原始输入信息，也不让归一化这一步变得多余。</p>
+<p class="worked-example"><strong>教学示例：</strong>一个特征在当前批次中取值1和3。均值是2；两者偏离均值分别为−1、1，平方后平均为1，所以标准差为1。为看清运算暂忽略极小的 ε，归一化结果为−1、1。若学到γ = 2、β = 1，最后输出就是−1、3。这展示了“先统一尺度，再学习合适尺度”的两步作用。</p>
+<p>课件将BN的作用概括为加快训练、减弱对初始化的敏感性，并改善 Regularization（正则化，限制模型过度依赖训练数据的作用）。这里并没有说它可以替代所有初始化或正则化方法。第48页提供的是具体实验：横轴是训练迭代量，M表示百万；纵轴是accuracy。黑色虚线是未加BN的Inception，其余曲线是BN配置，蓝色菱形标出达到Inception基准精度的位置。图中一些BN配置用更少迭代达到相当精度，并得到更高的最终精度；这支持该实验下的收益，不是对任何任务都必然提高精度的保证。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p class="source">来源：［Week1_lecture.pdf，第43–46、48页；Week1_Intro&amp;lecture_transcript.txt，Part2，28:39–30:45、32:57–33:40］。统计式展开、ε与数值例子为教学补充。</p>
+
+<p class="memory-cue">记忆线索：统计量由数据算，缩放和平移由训练学。</p><div class="checkpoint"><p><strong>理解检查：</strong>批次从[1,3]换成[3,5]，μ一定不变吗？γ一定立即改变吗？</p><details><summary>查看解析</summary><div class="answer"><p>μ从2变为4；γ是参数，不因换一组数就按定义自动改变，只有优化更新才会改变它。</p></div></details></div><h3 id="bn-modes">Train mode / Test mode（训练模式／测试模式）：BN的关键使用边界</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：两种模式使用不同来源的统计量，混用会直接改变模型输出与评估结果。</span></div><p>在训练模式下，μ和σ由<strong>当前批次</strong>计算。换一批数据，统计量就会改变；γ和β则是持续接受训练更新的模型参数。测试或推理时，课件规定使用<strong>根据训练数据预先获得并保留的统计量</strong>，γ和β也固定为训练结果，而不是用测试输入重新训练它们。</p>
+<p>可以把这个区别理解为“训练时根据每批数据计算校准依据，使用时采用已经确定的校准依据”。如果评估时误留在训练模式，同一个样本与不同伙伴组批后，可能因为均值、方差改变而得到不同输出。尤其不能把“在测试集上重新算一次统计量”默认为课件要求的标准推理流程。第47页特别提醒正确切换模式，但没有展开统计量如何累计的实现细节。</p>
+<p class="worked-example"><strong>沿用教学示例：</strong>若训练后保存μ = 2、σ = 1、γ = 2、β = 1，新输入 <i>x</i> = 4 的输出为2 × (4 − 2) / 1 + 1 = 5。这里使用训练阶段的μ和σ；不是让单独一个新样本把自己的均值变成4、方差变成0。</p>
+<p class="source">来源：［Week1_lecture.pdf，第46–47页；Week1_Intro&amp;lecture_transcript.txt，Part2，30:45–31:39］。错误模式影响与单样本运算为教学补充。</p>
+
+<p class="memory-cue">记忆线索：训练看当前批，推理用已保留的训练统计。</p><div class="checkpoint"><p><strong>理解检查：</strong>推理时同一张图换几个同行样本，输出不应因此怎样变化？</p><details><summary>查看解析</summary><div class="answer"><p>在本节固定统计的BN推理方式下，不应仅因批次伙伴改变而变化；若用了当前批统计，便可能产生这种依赖。</p></div></details></div><h3 id="norm-support">Normalization support set（归一化统计范围）：哪些数值一起算均值？</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：BN、LN、IN与GN的核心区别在统计范围；只记名称无法判断某个样本是否受批次内其他样本影响。</span></div><p>第49页中的 Support set（统计所用元素集合）回答一个具体问题：计算某个位置的均值、方差时，把哪些数值放在一起？图里 <i>N</i> 是批次中的样本数，<i>C</i> 是通道数，<i>H</i>、<i>W</i> 是空间高宽；蓝色区域表示一次统计共享的元素，而不是被删除或置零的元素。CNN中的BN通常固定一个通道，跨批次样本与空间位置统计，即包含 <i>N</i> × <i>H</i> × <i>W</i> 个数值。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p class="source">来源：［Week1_lecture.pdf，第49页；Week1_Intro&amp;lecture_transcript.txt，Part2，31:42–32:39］。</p>
+
+<p class="memory-cue">记忆线索：辨别归一化先圈出一起计算均值的那些数。</p><div class="checkpoint"><p><strong>理解检查：</strong>4张图、8通道、2×2空间，BN每个通道一次统计多少个数？</p><details><summary>查看解析</summary><div class="answer"><p>4×2×2＝16个。固定通道，跨样本与空间；8个通道分别形成统计组。</p></div></details></div><h3 id="layernorm" data-aliases="LN|LayerNorm|层归一化">Layer Normalization（层归一化，LN）：在单个样本内部统计</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：LN与后续序列模型和Transformer相关，理解它不跨样本统计，有助于区分它与BN的使用方式。</span></div><p>LN不把不同样本混在一起计算统计量。按课件的ConvNet示意，一次统计覆盖某个样本的通道与空间位置；在Transformer示意中，则针对一个位置的特征向量，沿特征维度计算。两者都可称LN，因此不能把名字理解为“永远把整个批次某一层的全部数值放一起”。实际要看指定的归一化维度。</p>
+<p class="worked-example"><strong>教学示例：</strong>若有4张图、每张8通道、每通道2×2位置，CNN式LN对每张图的8 × 2 × 2 = 32个数值统计；不会加入其他3张图。若在序列中一个位置用8维向量表示，图中的Transformer式LN对这8维统计，也不把别的句子或位置并进来。课堂把LN联系到语言模型，本周应掌握此种统计方式；不能由此推断所有语言模型采用完全相同的归一化形式。</p>
+<p class="source">来源：［Week1_lecture.pdf，第49页；Week1_Intro&amp;lecture_transcript.txt，Part2，32:12–32:51］。维度数值例子为教学示例。</p>
+
+<p class="memory-cue">记忆线索：一个位置的一组特征自己校准，不借其他样本。</p><div class="checkpoint"><p><strong>理解检查：</strong>Transformer的一个token有8维特征，增加批次样本数会把LN统计组变大吗？</p><details><summary>查看解析</summary><div class="answer"><p>不会。按本节逐token的设定，仍是该位置的8个特征；不跨其他样本统计。</p></div></details></div><h3 id="instancenorm">Instance Normalization（实例归一化，IN）：每个样本的每个通道单独统计</h3>
+<div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：它是理解统计范围选择的局部对照，帮助辨别“按样本”还可以进一步细分。</span></div><p>IN同时固定样本和通道，只在这一通道的空间位置上计算均值、方差。因此它既不跨不同图片，也不把同一图片的不同通道混合。沿用4张图、8通道、2×2空间的例子，每组统计只有4个空间数值；每张图会有8组统计。课件只用它说明归一化变种，没有在本周指定某一应用任务，所以这里不额外扩展成应用专题。</p>
+<p class="source">来源：［Week1_lecture.pdf，第49页；Week1_Intro&amp;lecture_transcript.txt，Part2，31:42–32:00］。数字例子为教学示例。</p>
+
+<h3 id="groupnorm">Group Normalization（组归一化，GN）：把同一样本的部分通道分组</h3>
+<div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：它把LN与IN之间的统计范围选择具体化，说明归一化不是只有按批次或按单通道两种方案。</span></div><p>GN先把同一个样本的通道划分为若干组，再在每组的通道与空间位置上统计。沿用上述例子，如果8个通道分成2组，每组4通道，每次用4 × 2 × 2 = 16个数值计算均值、方差；仍不跨样本。</p>
+<p>只比较<strong>统计范围</strong>时，一组覆盖全部通道会接近图中的CNN式LN，每个通道单独一组则接近IN。这个关系不表示所有实现的可学习参数设置也必然一致。通过调节分组，可以选择不同程度的通道共享统计；本周重点是读懂蓝色区域的差异。</p>
+<p class="source">来源：［Week1_lecture.pdf，第49页；Week1_Intro&amp;lecture_transcript.txt，Part2，31:42–32:00］。分组例子与边界关系为教学补充。</p>
+
+<h3 id="degradation">Degradation problem（网络退化问题）：为什么更深却连训练集都做得更差？</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：区分表达能力、优化困难与过拟合，是理解ResNet动机的核心。</span></div><p>有了ReLU、合适初始化和BN，是否只要继续堆叠卷积层就能变好？课件给出反例。Plain network（普通直接堆叠网络）没有残差捷径；在CIFAR-10实验中，56层网络的训练误差和测试误差都高于20层。第52页又展示不同深度的CIFAR-10曲线，以及ImageNet上18层和34层的比较，说明这不是单张曲线的偶然示意。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p>这不能简单解释为 Overfitting（过拟合）。过拟合通常表现为对训练集拟合得很好，但对新数据泛化较差；这里更深网络连训练误差也更高，所以关键证据指向 Optimization difficulty（优化困难）。这也不等于已经证明任何退化都只有同一个原因，而是说明“更深必然因为过拟合而失败”不能解释这组实验。</p>
+<p>课件第53页做了一个思想实验：取已训练好的18层网络，把它的计算复制进34层网络，并让额外层实现 Identity mapping（恒等映射），也就是输入什么就输出什么。在额外层能实现恒等、维度匹配等条件下，整个网络的输出不变，因而至少存在训练误差相同的解。更深模型的解空间有这样的候选，但优化算法未必容易找到它。由此，研究问题从“能否表示好解”转向“怎样让好解更容易被学到”。</p>
+<p class="source">来源：［Week1_lecture.pdf，第50–53页；Week1_Intro&amp;lecture_transcript.txt，Part2，34:54–37:39］。</p>
+
+<p class="memory-cue">记忆线索：训练集都拟合更差，先追问是否学得动。</p><div class="checkpoint"><p><strong>理解检查：</strong>训练误差低、测试误差高，是否就是本节普通深网退化的同一证据？</p><details><summary>查看解析</summary><div class="answer"><p>不是。它更符合泛化问题；本节关键证据是更深模型的训练误差也更高。</p></div></details></div><h3 id="residual-learning" data-aliases="ResNet|shortcut|残差连接">Residual learning（残差学习）：学习需要修改的那一部分</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：残差连接是本课深层网络主线的关键机制，并会延续到后面的序列模型和Transformer。</span></div><p>设希望一小段网络实现目标映射 <i>H</i>(<i>x</i>)。普通网络让若干权重层直接拟合这个完整映射。Residual Network（残差网络，ResNet）加入一条不经过这些权重层的 Shortcut connection（捷径连接），把输入 <i>x</i> 直接送到加法处；权重层只需学习 Residual mapping（残差映射）<i>F</i>(<i>x</i>)：</p>
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>H</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><mi>x</mi><mspace width="1em"></mspace><mo>⇔</mo><mspace width="1em"></mspace><mi>H</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>+</mo><mi>x</mi></math></div>
+<p>这里的“残差”是相对于恒等映射的改变量，不是预测标签减去真实标签的误差。如果理想目标是原样传递输入，则 <i>H</i>(<i>x</i>) = <i>x</i>，只需要 <i>F</i>(<i>x</i>) = 0；如果理想映射只对输入稍作修正，残差分支就学习较小的改变量。课件据此提出：找到接近零的修正，可能比用一串非线性层重新构造恒等函数更容易。这是结构设计的动机与实验支持，不是“所有残差函数都更简单”的定理。</p>
+<p class="worked-example"><strong>教学示例：</strong>输入特征为(2, 3)，期望加法节点得到(2.1, 2.8)。残差分支可以输出(0.1, −0.2)，再与输入逐元素相加。第二个残差是负值，表示减小原特征；残差分支不需要把原来的(2, 3)重新学一遍。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p><strong>形状与激活的边界：</strong><i>F</i>(<i>x</i>)和<i>x</i>必须有可对应的形状才能逐元素相加；空间大小或通道数不一致时，需要先处理维度对齐，不能直接套用恒等捷径。第55–56页把 <i>H</i> 标在加法节点，但图中随后还有ReLU，所以所画块的最终输出应读成ReLU(<i>F</i>(<i>x</i>) + <i>x</i>)。因此令残差为零后，对非负输入会原样通过；对任意带负值输入，经过这个末尾ReLU就不能无条件声称完整块是恒等函数。</p>
+<p><strong>反向传播的教学补充：</strong>暂时只看加法节点，用标量形式求导，会得到下面的关系。右侧“1”来自直接通路，说明梯度有一条无需逐个经过残差分支权重层的传播路径；若考虑图中后接的ReLU，还需乘上其导数，因此并不能保证任何情况下梯度永不消失。</p>
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mi>d</mi><mi>H</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>d</mi><mi>F</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>+</mo><mn>1</mn></math></div>
+<p class="source">来源：［Week1_lecture.pdf，第54–56页；Week1_Intro&amp;lecture_transcript.txt，Part2，37:52–39:08］。数值例子、维度条件及局部导数为教学补充；末尾ReLU根据原图保留。</p>
+
+<p class="memory-cue">记忆线索：捷径保留原输入，分支只学要改多少。</p><div class="checkpoint"><p><strong>理解检查：</strong>输入−2，残差为0，若加法后还有ReLU，整块输出仍是−2吗？</p><details><summary>查看解析</summary><div class="answer"><p>不是。加法节点为−2，但ReLU后为0。恒等通路的论证必须区别加法节点和完整块输出。</p></div></details></div><h3 id="resnet-results">Residual block（残差块）与深度实验：把可训练模块重复堆叠</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：它把残差公式连接到整网结构和实验结果，说明模块设计如何支持更深模型。</span></div><p>Residual block（残差块）把若干权重层、激活和捷径封装成一个可重复单元。第57页给出两种等价理解：给普通网络加入一系列恒等连接；或者直接堆叠残差块。后一种视角延续“组合简单模块形成复杂函数”的主线，只是通用模块从单层升级为带有内部路径的块。</p>
+<p>第58页左右对照说明这种结构的效果：普通网络中34层比18层误差更高，加入残差连接后，34层ResNet反而比18层ResNet有更低训练误差，并在该实验中得到更低测试误差。右侧“准确率随深度变化”的曲线是概念示意，不能用它读出任意深度的精确准确率，也不能据此断言无限增加深度一定受益。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p>第59页进一步列出ImageNet实验：ResNet-34、50、101、152的数值依次为7.4%、6.7%、6.1%、5.7%。这些是<strong>10-crop testing（十裁剪测试）条件下的Top-5 validation error（前五名验证错误率）</strong>：如果正确类别不在模型得分最高的五类中，就计为错误。5.7%对应同一设置下94.3%的Top-5准确率，并非Top-1准确率。课件也指出ResNet-152的计算时间复杂度低于VGG-16/19，说明层数多不自动等于计算量更大；单层宽度与结构同样重要。</p>
+<p class="source">来源：［Week1_lecture.pdf，第57–59页；Week1_Intro&amp;lecture_transcript.txt，Part2，39:08–40:25］。转录40:18把94.3笼统称作准确率，此处依据第59页图下注明的Top-5与测试设置限定含义。</p>
+
+<p class="memory-cue">记忆线索：比较实验先统一误差定义与评测设置。</p><div class="checkpoint"><p><strong>理解检查：</strong>5.7%的top-5 error能推出94.3%的top-1 accuracy吗？</p><details><summary>查看解析</summary><div class="answer"><p>不能。它只对应同设置下94.3%的top-5 accuracy；前五候选包含答案与第一候选正确是不同事件。</p></div></details></div><h3 id="training-checklist">Training conditions（深层网络训练条件）：把四种作用连接起来</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：它帮助解释训练设计中的各部分如何配合，避免把任何单项方法误认为训练成功的充分条件。</span></div><p>第59页用“All about signal propagation”串起四个要素。ReLU或类似激活改变非线性和梯度传播方式；初始化控制起点的信号尺度；归一化根据特征统计调节训练中的尺度；残差连接提供直接传递输入的路径，让模块学习修正。它们针对不同环节，可以共同发挥作用，任何一个名称本身都不是成功训练的保证。</p>
+<p>遇到深层模型表现变差，先比较训练与测试误差，再联系传播和优化机制判断：训练误差也高，不能马上归咎于过拟合；同一输入随测试批次变化而异常波动，应核对BN模式；网络变深后信号尺度明显失衡，应检查初始化与激活是否匹配。本周的训练条件清单是解释问题的入口，尚不是完整的训练调参课程。</p>
+<div class="checkpoint"><p><strong>理解检查：</strong>一个更深网络训练误差更高、测试误差也更高，为什么不能只说它“参数太多所以过拟合”？加入残差后，把残差分支输出设为零，又意味着什么？</p><details><summary>查看解析</summary><div class="answer"><p><strong>答案与理由：</strong>训练误差升高说明连训练集拟合都受阻，课件的思想实验表明更深模型可包含浅模型的解，因此需要考虑优化困难。残差为零时，加法节点输出等于输入；但若块末尾还有ReLU，完整块是否保持输入仍受输入符号影响。两问都要求区分“存在怎样的映射”与“实际如何计算、如何训练”。</p></div></details></div>
+<p class="source">来源：［Week1_lecture.pdf，第51–59页］。问题定位场景与理解检查为教学补充。</p>
+<p class="memory-cue">记忆线索：结构能表示、优化能找到、结果能泛化是三件事。</p><div class="checkpoint"><p><strong>理解检查：</strong>仅看到测试误差高，能否立即判断初始化失效？</p><details><summary>查看解析</summary><div class="answer"><p>不能。还需训练误差、传播尺度及模式等证据；同一表现可能来自数据、优化或泛化等不同原因。</p></div></details></div></section>
+
+
+<section aria-labelledby="sequence">
+<h2 id="sequence">Sequence modeling（序列建模）：从RNN到Transformer</h2>
+<p>图像的基本组织方式是二维位置，句子和声音则沿着一维顺序展开。处理一句话时，同一个词放在不同上下文中可能有不同意思，因此模型不仅要处理当前输入，还要决定<strong>怎样取得其他位置的信息</strong>。这一节沿用前面的模块组合、权重共享和残差连接思想，比较三种连接方式。课堂在这一部分主要作结构概览，没有展开 Attention 的完整算法课程。</p>
+<p class="source">［Week1_lecture.pdf，第60–69页；Week1_Intro&amp;lecture_transcript.txt，Part 2，40:25–46:07］</p>
+
+<h3 id="rnn">Recurrent Neural Network（循环神经网络，RNN）：把历史传到下一步</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：理解时间方向的状态传递，才能比较后续卷积与注意力如何处理上下文。</span></div><p>RNN 在读入当前元素时，同时接收上一步留下的 <strong>Hidden state（隐藏状态）</strong>。隐藏状态是模型内部保存的一组数，用来概括已经读过的信息；它通常不是最终的类别标签。当前状态既可用于产生当前输出，也会传给下一时刻。课件左边画成带环模块，右边把同一个模块按时间展开，两种画法表示相同计算。</p>
+<div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><msub><mi>F</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></math></div>
+<p>这里 <var>x<sub>t</sub></var> 是第 <var>t</var> 个输入，<var>h<sub>t</sub></var> 是当前状态，<var>F<sub>θ</sub></var> 是带参数 <var>θ</var> 的状态更新模块。这是对课件结构图的教学表达。同一层中，各时刻使用<strong>相同参数</strong>，变化的是输入和状态：这叫 <strong>Temporal weight sharing（时间权重共享）</strong>。前面的 CNN 通常沿空间位置共享权重；RNN 沿时间位置共享，二者都用重复结构减少需要单独学习的参数。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p><strong>教学示例：</strong>暂用“累计和”模拟状态更新：初始 <var>h<sub>0</sub></var>=0，依次读入 2、1、3，则状态依次变成 2、3、6。第三步能受到第一步的影响，尽管第三步只直接接收当前输入与上一步状态。这里的求和只是解释状态传递，不是说实际 RNN 都计算总和。它同时说明一个边界：状态 6 本身不能还原三个原数，历史信息经过了压缩。</p>
+<p>因此，课件的 <strong>Full context（完整上下文）</strong> 是指结构上存在从过去任一时刻传来的路径，不保证有限大小的状态能无损记住无限长历史。时间展开后，第 <var>t</var> 步通常仍要等第 <var>t−1</var> 步，因此同一序列的这些计算不能像普通卷积那样一次并行。不同序列之间仍可以组成批次计算。“非前馈”是针对循环结构的简写；展开后的计算图本身并不含回到过去的计算环。</p>
+<p class="source">［Week1_lecture.pdf，第61、66页；Week1_Intro&amp;lecture_transcript.txt，Part 2，41:08–42:07。状态公式与累计和为教学补充。］</p>
+
+<p class="memory-cue">记忆线索：同一个更新规则，依次读入不同输入和历史摘要。</p><div class="checkpoint"><p><strong>理解检查：</strong>把累计和例子输入从2,1,3改为3,1,2，最后都是6，说明什么？</p><details><summary>查看解析</summary><div class="answer"><p>这个玩具状态没有保留全部顺序信息。存在历史传播路径，不等于状态能无损还原历史。</p></div></details></div><h3 id="deep-rnn">Stacked RNN（堆叠循环网络）与 Residual LSTM（残差长短期记忆网络）</h3>
+<div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：这一案例把“加深网络”和“改善优化”的思想从视觉迁移到序列任务。</span></div><p>把第一层在每个时刻产生的状态排成一串，就得到一条新的序列；第二层 RNN 再处理这条序列，便形成更深的表示。这里有两种方向：<strong>时间方向</strong>连接同一层的相邻时刻，<strong>深度方向</strong>连接同一时刻的不同层。沿时间共享参数，并不表示不同深度的层必须共享参数。长句只是时间步多，不等于网络的层数多。</p>
+<p>课件以 Google 的 <strong>Neural Machine Translation（神经机器翻译）</strong>系统为例：它堆叠 <strong>Long Short-Term Memory（长短期记忆，LSTM）</strong>模块。LSTM 是 RNN 的一种，用内部记忆和控制信息保留、更新的门来改善状态管理；本周资料没有给出各个门的方程。层间加入残差连接后，下一层能够同时收到原表示和新学习的修正，因而更容易训练深层网络。这正是视觉网络中已讨论过的残差思路。</p>
+<p class="callout"><strong>原文核实：</strong>课件写“enable 16 layers”，课堂也说“16层”；所引 GNMT 论文的具体配置是 <strong>8层编码器加8层解码器</strong>，不要误记为一个单独的16层堆栈。课件“4层以后退化”概括了该论文的训练经验；论文更具体地说普通堆叠到4层表现良好、6层勉强、超过8层很差。这是该实验的观察，并不是所有 LSTM 都有固定的4层上限。<a href="https://arxiv.org/html/1609.08144v2#S3.SS1" rel="noopener noreferrer">外部核实：GNMT 原论文，第3.1节</a>。</p>
+<p class="source">［Week1_lecture.pdf，第62–63页；Week1_Intro&amp;lecture_transcript.txt，Part 2，42:07–42:59。门的用途是术语解释，具体门结构不在本周展开。］</p>
+
+<h3 id="causal-conv">Causal Convolution（因果卷积）：并行计算与可见历史的范围</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：它说明卷积如何用于序列，也给出生成任务不能偷看未来的必要条件。</span></div><p>卷积核也可以沿一维序列滑动。每个输出读取上一层的一小段邻域，使用同一组卷积权重。与 RNN 的水平状态传递不同，同一层的一个位置不必等待同一层前一个位置完成；当上一层的输入已经可用时，很多位置可以并行计算。教师特别把这点与 GPU 的并行能力联系起来。</p>
+<p>如果目标是根据过去预测未来，卷积必须限制信息方向。<strong>Causal（因果）</strong>在这里表示“不看未来输入”，不是在声称模型已经识别现实世界的因果关系。可以让位置 <var>t</var> 的表示读取截至 <var>t</var> 的内容，用它预测 <var>t+1</var>；如果输出目标就是 <var>x<sub>t</sub></var>，则输入还要右移，避免把答案 <var>x<sub>t</sub></var> 本身喂给预测。</p>
+<p><strong>教学示例：</strong>一层核宽为2、步长为1的普通因果卷积，在位置 <var>t</var> 只看到 <var>x<sub>t</sub></var> 和 <var>x<sub>t−1</sub></var>。第二层会合并第一层的这两个位置，而较早的那个位置还接触 <var>x<sub>t−2</sub></var>，所以两层共覆盖3个输入位置。三层则覆盖4个。这个能够影响某一输出的输入范围，就是 <strong>Receptive field（感受野）</strong>。增加深度能扩展它，但普通小核需要许多层才能联系很远的位置。</p>
+<p>课件的“CNN 上下文有限”要按这个条件理解：指给定深度、核宽和连接方式的感受野有限，不是说 CNN 永远无法覆盖整条有限长序列。也要区分训练计算和逐步生成：已知训练序列时可并行计算各位置的损失；生成时，尚未生成的未来输入并不存在，仍可能需要一个接一个地产生。</p>
+<p class="source">［Week1_lecture.pdf，第64、66页；Week1_Intro&amp;lecture_transcript.txt，Part 2，43:06–44:15。输入移位说明与感受野算例为教学补充。］</p>
+
+<p class="memory-cue">记忆线索：训练可并行，信息仍只能从允许的过去来。</p><div class="checkpoint"><p><strong>理解检查：</strong>用位置t的xₜ直接输入再预测xₜ，为什么可能得到虚高效果？</p><details><summary>查看解析</summary><div class="answer"><p>答案已经泄漏给模型。要预测当前元素，必须右移输入或用严格只见过去的掩码；预测下一元素则另有索引约定。</p></div></details></div><h3 id="wavenet">Dilated Causal Convolution（膨胀因果卷积）与 WaveNet（波形生成网络）</h3>
+<div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：它给出扩大感受野的具体方法，并展示同一种网络模块如何用于音频生成。</span></div><p>如果卷积每次只接触紧挨着的点，覆盖很长音频需要很深的网络。<strong>Dilation（膨胀率）</strong>让卷积核以一定间隔读取输入：膨胀率1读取相邻位置，膨胀率2隔一个位置读取，膨胀率4再拉大间隔。被跳过的位置并没有从整个网络中消失，前面各层已把不同位置的信息组合起来。</p>
+<p>课件的 WaveNet 图从下往上显示越来越长的连接，同时始终不连接未来。以核宽2、三层膨胀率分别为1、2、4为教学示例，感受野包含 <strong>1+1+2+4=8个输入位置</strong>，而三层普通核宽2卷积只有4个。这里假设步长均为1；数的是覆盖的输入位置，不是产生的音频长度。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p>右侧小图还显示：卷积后的两路变换分别通过 <strong>tanh（双曲正切函数）</strong>和 <strong>Sigmoid（S形函数）</strong>。tanh把数值压到−1与1之间，保留正负方向；Sigmoid一路产生0到1之间的门值，与前一路相乘，控制多少信号通过；随后通过1×1卷积混合通道，并与原输入相加。这里不必背门的方程，重点是看懂<strong>稀疏连接扩展可见范围，残差连接帮助加深网络</strong>这两个不同作用。<a href="https://arxiv.org/html/1609.03499v2#S2.SS3" rel="noopener noreferrer">外部补充核实：WaveNet 原论文，第2.3–2.4节</a>。</p>
+<p class="source">［Week1_lecture.pdf，第65页；Week1_Intro&amp;lecture_transcript.txt，Part 2，44:21–44:34。膨胀率算例与门控图解为教学补充。］</p>
+
+<h3 id="attention" data-aliases="QKV|Query|Key|Value|注意力">Attention（注意力）：直接按内容汇集其他位置的信息</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：它是从序列网络过渡到 Transformer 的核心连接机制，后续生成模型会反复使用。</span></div><p>RNN 要沿状态链传信息，普通 CNN 要经过多层扩大邻域。Attention 换一种组织方式：当前位置直接查看允许访问的其他位置，根据内容相关程度给它们分配权重，再把信息加权汇总。<strong>Query（查询）</strong>表示当前位置要找什么，<strong>Key（键）</strong>提供用于匹配的线索，<strong>Value（值）</strong>是被取回和混合的信息。它们通常都是从输入表示变换得到的向量，不是数据库中已经写好的文字问题与答案。</p>
+<p>权重如何从内容来？先考虑只有两项历史的教学玩具：当前查询q＝1，两项键k₁＝0、k₂＝ln3，都只用一个数表示。用乘法比较查询与键，得到分数0、ln3；按前面的Softmax，指数为1、3，权重就为1/4、3/4。若对应值v₁＝2、v₂＝10，输出为(1/4)×2＋(3/4)×10＝8。这里的数由我们手工设定，只用来演示“内容→分数→权重→信息汇总”；实际Q、K、V通常由学习到的投影产生。键用于决定取回比例，值决定取回什么，二者角色不同。</p><p><strong>教学示例：</strong>假设一个位置对三个 Value 分配权重0.7、0.2、0.1，为了只看计算过程，把三个 Value 简化为10、4、0。汇总结果是 <strong>0.7×10+0.2×4+0.1×0=7.8</strong>。较大的权重让对应信息对结果贡献更大；实际模型对向量的每个分量这样加权。与卷积的固定局部连接相比，这些权重由当前输入内容计算，换一条句子就可能变化。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p>课件的“每个节点能看到前面所有节点”有语境限制：普通编码器的自注意力可以访问整段输入；用于逐词生成的因果自注意力只访问已经允许看到的前缀；设有上下文窗口时还受窗口长度限制。因此“full”不等于能够访问无限历史。给定整段合法输入后，各位置的注意力可并行计算，但逐词生成时未知的下一词仍要等当前词产生。</p>
+<p class="source">［Week1_lecture.pdf，第66–67页；Week1_Intro&amp;lecture_transcript.txt，Part 2，44:34–45:11仅作引入，并说明后续会专门讲 Attention。Query/Key/Value直觉与数值例子为教学补充；可见范围核实见下块的原论文链接。］</p>
+
+<p class="memory-cue">记忆线索：键决定取回比例，值提供被混合的内容。</p><div class="checkpoint"><p><strong>理解检查：</strong>两项权重固定为1/4、3/4，只把v₂从10改为6，输出怎样变化？</p><details><summary>查看解析</summary><div class="answer"><p>从8变为(1/4)×2＋(3/4)×6＝5。权重未变，取回的内容改变；若改键，则首先影响权重。</p></div></details></div><h3 id="transformer">Transformer（变换器）：组合注意力、逐位置变换与残差连接</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：它把本周的模块化、表示学习和序列信息交流组织成后续课程的重要骨架。</span></div><p>2017年的 Transformer 结构图把两类工作分开：Attention 负责<strong>不同位置之间交换信息</strong>，<strong>Feed-Forward Network（前馈网络，FFN）</strong>在每个位置上继续变换特征。图中的 <strong>Multi-Head Attention（多头注意力）</strong>表示同时用多组投影进行这种信息汇集，再组合结果，让一个位置不必只依赖一种匹配方式。</p>
+<p>按图从下往上读，<strong>Embedding（嵌入表示）</strong>先把输入符号变成数值向量；<strong>Positional Encoding（位置编码）</strong>加入顺序信息。左边 <strong>Encoder（编码器）</strong>把输入序列变成带上下文的表示，右边 <strong>Decoder（解码器）</strong>结合已产生的输出和编码器信息，预测下一个输出。右边的 Masked 表示屏蔽未来位置，outputs shifted right 表示训练时把已知答案向右移一位，防止用当前答案预测它自己；顶端 Linear 与 Softmax 将表示变成输出符号的概率。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p><strong>Layer Normalization（层归一化，LayerNorm）</strong>在每个位置的特征维度上调整数值尺度，再配合可学习的缩放与偏移。它与残差连接共同支持模块堆叠；图中的 Add 指把模块输入沿旁路加回来，Norm 指归一化。不要把它与对多个样本统计均值、方差的 Batch Normalization 混为一谈。</p>
+<p class="callout"><strong>对课件简写的限定：</strong>“attention is parameter-free”只可用于<strong>给定 Q、K、V 后的缩放点积、Softmax 和加权求和这部分运算</strong>。产生 Q、K、V 的投影、输出投影和 FFN 都有可训练参数；整个注意力层并非无参数。“all are 1×1 conv”是说这些逐位置线性变换可等价实现为核宽1的卷积；FFN 中间还有非线性，跨位置的信息交流也并非由1×1卷积完成。编码器可看全部输入、解码器需屏蔽未来的区分也见原文。<a href="https://arxiv.org/html/1706.03762v7#S3.SS2" rel="noopener noreferrer">外部核实：Transformer 原论文，第3.2–3.3节</a>。</p>
+<p class="source">［Week1_lecture.pdf，第67页；Week1_Intro&amp;lecture_transcript.txt，Part 2，44:34–45:16。结构图中的组件释义为教学补充，本周不要求据此掌握完整实现。］</p>
+
+<p class="memory-cue">记忆线索：注意力交换位置间的信息，逐位置网络继续加工特征。</p><div class="checkpoint"><p><strong>理解检查：</strong>给定Q、K、V后的运算没有新参数，是否整个注意力层都无参数？</p><details><summary>查看解析</summary><div class="answer"><p>不是。生成Q、K、V以及输出的投影都有可学习参数；结论只适用固定输入后的核心运算。</p></div></details></div><h3 id="vit">Vision Transformer（视觉变换器，ViT）：把图像变成图块序列</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：它解释了序列架构如何迁移到视觉，以及“统一架构”实际统一了什么。</span></div><p>Transformer 的输入需要是一列向量，图像却是二维像素网格。ViT 的办法是先把图像切成 <strong>Image patches（图像块）</strong>，把每块像素展开成向量，再用同一线性投影变成长度一致的嵌入表示，加入图块位置信息后交给 Transformer。图块对应序列元素，但并不意味着一个图块天然对应一个物体或一个有意义的词。</p>
+<p><strong>教学示例：</strong>把一张224×224的彩色图像切成16×16的小块，每行14块、每列14块，总共196块。每块有16×16×3=768个颜色数值，线性投影把这768个数转成统一长度的特征向量。课件图最左边另有一个用于汇集分类信息的向量，称为 <strong>Class token（分类标记）</strong>，所以这个例子的实际输入序列可有197个位置。编码器处理后，用该标记的输出表示接分类头，预测图像类别。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p>教师用这一例子强调双向迁移：残差连接的成功从视觉传播到语言，Transformer 又从语言传播到视觉。课件说语言、视觉、音频、三维等可使用统一架构，指它们能共享“序列表示加模块处理”的思路；不同模态仍需要合适的输入表示、位置信息和训练目标。ViT论文于2020年公开、2021年发表于 ICLR，与课件的年份标注一致。</p>
+<p class="callout">理解边界：架构迁移成功不等于 ViT 在任何数据规模上都优于 CNN。原论文指出，缺少卷积自带的局部性等结构约束时，ViT 对训练数据规模更敏感。<a href="https://arxiv.org/html/2010.11929v2#S3.SS1" rel="noopener noreferrer">外部补充：ViT 原论文，第3.1节及引言</a>。</p>
+<p class="source">［Week1_lecture.pdf，第68页；Week1_Intro&amp;lecture_transcript.txt，Part 2，44:53–45:43。224×224切块计算是教学示例，不是课堂给定算例。］</p>
+
+<p class="memory-cue">记忆线索：先把图像切成序列，才可复用序列处理模块。</p><div class="checkpoint"><p><strong>理解检查：</strong>32×32彩色图切8×8块，有多少图块、每块多少数？</p><details><summary>查看解析</summary><div class="answer"><p>每边4块，共16块；每块8×8×3＝192个数。若另加class token，输入共17个位置。</p></div></details></div><h3 id="vision-tasks">Visual recognition tasks（视觉识别任务）：输出要回答什么问题？</h3>
+<div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：区分输出目标，才能理解为何同一个特征提取网络会连接不同任务头。</span></div><p>一张有两只狗和一只猫的图像，可以提出不同问题。它们都可利用神经网络学到的表示，但训练目标不同。课件第69页左上角的四种图不要当作四个可互换的名字：</p>
+<div class="table-wrap"><table><thead><tr><th>任务</th><th>要输出什么</th><th>关键区别</th><th>重要性与理由</th></tr></thead><tbody>
+<tr><td>Classification + Localization（分类与定位）</td><td>主要对象的类别，加一个包围它的矩形框。</td><td>课件左下的示例假设输入只有一个对象。</td><td>★★★☆☆ · 3/5｜区分类别输出与空间定位这两种目标。</td></tr>
+<tr><td>Object Detection（目标检测）</td><td>多个对象各自的类别和框。</td><td>需要判断有哪些对象以及各自在哪里。</td><td>★★★☆☆ · 3/5｜理解多个对象为何需要分别预测类别与框。</td></tr>
+<tr><td>Semantic Segmentation（语义分割）</td><td>每个像素的类别，例如狗、草地、天空。</td><td>同类对象使用同类标签，不要求区分“第一只狗”和“第二只狗”。</td><td>★★★☆☆ · 3/5｜理解预测目标如何变成逐像素类别。</td></tr>
+<tr><td>Instance Segmentation（实例分割）</td><td>每个对象自己的像素区域和类别。</td><td>既要精细轮廓，也要区分同类的不同个体。</td><td>★★★☆☆ · 3/5｜区分同类个体身份与像素类别两个层次。</td></tr>
+</tbody></table></div>
+<h4 id="multitask-loss">Multitask loss（多任务损失）：同时学习类别和位置</h4>
+<div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：它解释共享图像特征为何能同时接受类别与坐标两种训练信号。</span></div><p>左下的单对象示例把同一特征向量送到两条输出分支。一条产生类别分数，例如猫的分数高；另一条预测框坐标 <var>(x,y,w,h)</var>，分别表示所用坐标约定下的位置与宽高。类别分支用分类损失，坐标分支把定位看成 <strong>Regression（回归）</strong>，即预测连续数值，而非从若干类别中选一个。图中使用 <strong>Squared-error loss（平方误差损失，图中记为L2）</strong>，把预测坐标与目标坐标的差平方后汇总。两种损失相加构成 <strong>Multitask loss（多任务损失）</strong>。直觉是：只认对猫但框偏到背景上不够，框准确但类别认错也不够，两项误差分别提供改进信号。这里的L2是该示意图的选择，不是所有检测器都必须使用它。</p>
+<p class="source">［Week1_lecture.pdf，第69页左上与左下图；Week1_Intro&amp;lecture_transcript.txt，Part 2，45:26–45:43仅概括目标检测的骨干网络演变。表格与双分支解释依据原图展开。］</p>
+
+<h3 id="detection-families">Detection architectures（检测架构）：从区域特征到 Transformer 预测</h3>
+<div class="importance"><span class="rating">重要性：★★☆☆☆ · 2/5 局部拓展</span><span>理由：这些案例说明基础网络如何服务复杂任务，本周重点是识别各架构改动的作用。</span></div><p>第69页右上图沿箭头展示一条改进路线。以下评级针对本周的架构导读，理解每次改动解决什么问题即可。</p>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>核心改动</th><th>重要性与理由</th></tr></thead><tbody>
+<tr><td>R-CNN（基于区域的卷积神经网络）</td><td>先产生候选区域，再分别用CNN提取区域特征、判断类别并修正框；很多区域会重复处理重叠像素。</td><td>★★☆☆☆ · 2/5｜建立“先找区域，再识别”的流程，作为后续改进的起点。</td></tr>
+<tr><td>Fast R-CNN（快速区域卷积网络）</td><td>先为整张图提取共享特征，再从候选区域对应的特征取出固定大小表示，减少重复卷积。</td><td>★★☆☆☆ · 2/5｜说明共享特征如何减少不同区域之间的重复计算。</td></tr>
+<tr><td>Faster R-CNN（更快速区域卷积网络）</td><td>让Region Proposal Network（区域建议网络，RPN）学习提出候选框，接入共享特征。</td><td>★★☆☆☆ · 2/5｜说明候选区域的产生本身也能成为可学习模块。</td></tr>
+<tr><td>Mask R-CNN（掩码区域卷积网络）</td><td>添加预测每个对象像素区域的分支，并使用RoIAlign（感兴趣区域对齐），按候选区域在共享特征图上的位置采样，取得对齐后的区域表示。</td><td>★★☆☆☆ · 2/5｜理解增加像素区域分支如何把检测扩展到实例分割。</td></tr>
+</tbody></table></div>
+<h4 id="detr">DETR（Detection Transformer，检测变换器）</h4>
+<div class="importance"><span class="rating">重要性：★★☆☆☆ · 2/5 局部拓展</span><span>理由：它展示Transformer如何用于预测一组对象，同时保留图像特征骨干的作用。</span></div><p>右下的 <strong>DETR（Detection Transformer，检测变换器）</strong>示意另一种任务组织：先由 Backbone（骨干网络）生成图像特征，再经 Transformer 编码器、解码器，用多个 <strong>Object queries（对象查询）</strong>对应的输出预测一组类别和框；某个输出没有匹配对象时可以给出“no object”。注意原图左端明确写着 CNN：引入 Transformer 并不意味着整个系统必须去掉卷积，也不意味着课件图就是一个纯 ViT 检测器。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p class="source">［Week1_lecture.pdf，第69页右侧架构图；Week1_Intro&amp;lecture_transcript.txt，Part 2，45:26–45:43。课堂未逐项讲解这些检测方法；本段为读图所需的简要解释，不将其计作已讲授的算法细节。］</p>
+
+<div class="checkpoint"><p><strong>理解检查：</strong>“Attention 能并行，所以生成一句话时所有未知词必然能一次产生”为什么不成立？</p><details><summary>查看解析</summary><div class="answer"><p><strong>答案与理由：</strong>并行性描述的是给定合法输入时，多个位置如何计算表示。逐词生成把下一个词的分布建立在已生成前缀上，未知的后续词还没有成为输入，因此生成流程仍可能按时间顺序推进。RNN、CNN、Attention 的连接方式与任务采取何种生成流程，是两个需要分开判断的问题。</p></div></details></div>
+</section>
+
+
+<section aria-labelledby="probability">
+<h2 id="probability">Probabilistic generative modeling（概率生成建模）· 课件预习</h2>
+<p class="callout"><strong>范围说明：</strong>转录 Part 2，45:43–46:07，教师明确将后续生成模型内容留到下周。以下覆盖 Week1_lecture.pdf 第70–81页的附带材料，方便连续阅读；它们不被标成已经在本周课堂详细讲授。第82页是致谢页，无新增知识。评级衡量这些概念对当前课程的理解价值，不代表本周考核范围。</p>
+
+<h3 id="probability-basics" data-aliases="PDF|概率密度|随机变量">Probability distribution（概率分布）：一次结果与一套规律</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：生成模型学习的是结果如何分布，必须先区分样本、概率、密度和分布。</span></div><p><strong>前置补充：</strong>一次掷骰子得到“4”，这是一个 <strong>Sample（样本）</strong>；六种结果分别以多大机会出现，才是分布。用大写 <var>X</var> 表示还未确定取值的 <strong>Random variable（随机变量）</strong>，用小写 <var>x</var> 表示一次具体取值。写“<var>X</var>服从分布<var>p</var>”时，符号 <var>∼</var> 表示“按照该分布取样”，不是约等号。</p>
+<p>对于离散结果，例如类别或已经量化的像素值，可以给每个可能结果分配概率。这些概率非负，所有结果的概率之和为1。对于连续变量，例如理想化的长度，通常使用 <strong>Probability density（概率密度）</strong>：密度是单位区间内概率的集中程度，区间的概率由密度在该区间下的面积给出。两种情况常都记作 <var>p</var>，必须根据变量类型判断含义。</p>
+<div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>P</mi><mo stretchy="false">(</mo><mi>a</mi><mo>≤</mo><mi>X</mi><mo>≤</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.2em"></mspace><mi mathvariant="normal">d</mi><mi>x</mi></math></div>
+<p>这里 <var>a</var>、<var>b</var> 是区间端点，<var>p(x)</var> 是密度；积分可以先理解为“把区间上很多小条的面积加起来”。<strong>教学示例：</strong><var>X</var> 在0到2之间均匀分布，总面积要等于1，所以高度为1/2。落在0到0.5的概率是宽0.5乘高0.5，即0.25；恰好等于某一个实数的概率则为0。这并不表示那个值“不可能被记录到”，而是连续模型中单点没有宽度；实际测量通常记录有限精度区间。密度也可以大于1，例如均匀分布在0到0.1时高度为10，总面积仍为1。</p>
+<p>图像包含很多像素和通道，因而一个图像样本对应高维空间中的一点。后面课件的山峰图把复杂分布压缩成容易观看的示意图：山峰较高表示某些区域的密度较高，不能把峰高直接读成“生成某一张精确图片的概率”。图上也没有给出可用于计算的坐标、刻度或真实估计值。</p>
+<p class="source">［前置补充，服务于 Week1_lecture.pdf 第71–79页的概率符号与分布示意图；骰子与均匀分布为教学示例。］</p>
+
+<p class="memory-cue">记忆线索：离散点看概率，连续区间看密度面积。</p><div class="checkpoint"><p><strong>理解检查：</strong>均匀分布在[0,0.2]上的密度5，落在[0,0.1]的概率是多少？</p><details><summary>查看解析</summary><div class="answer"><p>宽0.1乘高5＝0.5。密度大于1并不违规，总面积仍为1。</p></div></details></div><h3 id="conditional-models">Discriminative vs. Generative modeling（判别建模与生成建模）</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：这是把前半课感知任务与后续生成任务连接起来的正式概率表述。</span></div><p>前面用“看图认狗”和“给定狗的标签画图”建立了方向感，现在加入 <strong>Conditional probability（条件概率）</strong>。竖线右边表示已经给定的信息：<var>p(y|x)</var> 表示给定样本 <var>x</var> 后，标签 <var>y</var> 的分布；<var>p(x|y)</var> 表示给定标签 <var>y</var> 后，样本 <var>x</var> 的分布。不要交换竖线两边的含义。</p>
+<p><strong>Discriminative model（判别模型）</strong>直接学习如何根据输入区分类别。第71页左图的曲线是两类之间的决策边界：它关心一个点应被分到哪边。即使最终输出一个标签，内部仍可以预测多个类别的概率，所以课件的“one desired output”是在描述典型监督目标，不能理解成“判别模型没有不确定性”。</p>
+<p><strong>Generative model（生成模型）</strong>刻画数据如何分布。第71页右图分别画出 <var>y=0</var> 和 <var>y=1</var> 时样本可能落入的区域：知道某类数据通常在哪里出现，才能从该类分布生成新样本。这里图示的是 <strong>Conditional generation（条件生成）</strong>；没有标签或提示条件时，也可以直接学习 <var>p(x)</var>。因此，生成模型不一定要以一个类别标签作输入。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p><strong>Joint distribution（联合分布）</strong>则同时描述样本与标签。课件第72页截图提到它，是因为许多传统生成建模方法通过类别出现的概率 <var>p(y)</var> 与类内数据分布 <var>p(x|y)</var> 合起来刻画数据：</p>
+<div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo>|</mo><mi>y</mi><mo stretchy="false">)</mo><mi>p</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></math></div>
+<p>这也说明生成建模可以用于分类：当 <var>p(x)&gt;0</var> 时，可以把联合分布按给定 <var>x</var> 重新归一化，得到 <var>p(y|x)</var>。但“方向相反”只是一种任务类比，不能据此认为生成网络就是识别网络的数学逆函数。一个“狗”标签对应许多图片，而识别得到的类别已经丢失了姿态、背景等信息，没有唯一原图可以逆回来。</p>
+<p class="source">［Week1_lecture.pdf，第70–72页；联合分布关系及“不是逆函数”的说明是教学展开。第72页为课件内聊天机器人回答截图，其作用是引出“学习数据分布”的共同表述，不将截图当作独立学术证据。］</p>
+
+<p class="memory-cue">记忆线索：竖线右边已给定，左边才是要描述的变化。</p><div class="checkpoint"><p><strong>理解检查：</strong>给定狗的标签生成照片，应写p(y|x)还是p(x|y)？</p><details><summary>查看解析</summary><div class="answer"><p>设x为照片、y为标签，应写p(x|y)。标签已知，照片的姿态、外观仍变化。</p></div></details></div><h3 id="latent-factors">Latent factors（潜在因素）：复杂数据为什么适合用概率建模？</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：它说明观测图像的多样性来自哪些未直接观察的因素，并为后面的潜变量生成建立直觉。</span></div><p>拍摄同一个人，只改变朝向、光照或尺度，像素就会明显变化；换一个人又产生新的变化。这些导致观测不同、却未必被数据直接标注的因素，称为潜在因素，用 <var>z</var> 概括。课件第73页把观测 <var>x</var> 看成一个 <strong>World model（世界模型）</strong>对这些因素作用后的结果：例如由“某个人、某种姿态、某种光照”渲染出一张脸。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p>我们可以假设潜在因素从较容易处理的分布取值，再通过复杂映射形成观测。即使潜变量分布简单，许多因素组合与非线性渲染也能让像素分布复杂。例如光照方向只改变一点，脸部不同区域的亮暗就可能同时变化：像素不是彼此独立、随便抽取便能组成自然图像的数。</p>
+<p>“概率是建模的一部分”强调这是组织不确定性的方式：我们不知道下一次会遇到哪个人、何种姿态，因此为不同情况分配概率。它不要求现实的每个过程都本质随机，也不证明所有真实潜在因素都恰好服从简单分布。后续模型使用高斯噪声作为潜变量是一种方便的建模选择；其各维也不自动对应可解释的姿态、光照等语义。</p>
+<p class="source">［Week1_lecture.pdf，第73页；光照与像素联动、随机性边界为教学补充。］</p>
+
+<p class="memory-cue">记忆线索：少量隐藏变化，可以同时改变许多观测值。</p><div class="checkpoint"><p><strong>理解检查：</strong>光照变动影响很多像素，是否可以把每个像素独立随意采样？</p><details><summary>查看解析</summary><div class="answer"><p>不能由此得到自然图像。共同光照会让像素相关地变化；潜在因素解释这种关联，而非证明像素独立。</p></div></details></div><h3 id="distribution-learning">Distribution estimation（分布估计）：训练的是一套生成规律</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：分布匹配是理解生成模型目标函数与样本多样性的主线。</span></div><p>我们通常只得到有限训练样本，并不能直接拿到现实的数据分布公式。用 <var>p<sub>data</sub></var> 表示希望逼近的数据分布，用 <var>p<sub>θ</sub></var> 表示模型参数 <var>θ</var> 所决定的分布。课件第74页上面的山峰代表数据规律，下面的红色山峰代表估计结果；训练的目标是通过改变参数，让两套分布更接近。</p>
+<div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><munder><mo>min</mo><mi>θ</mi></munder><mspace width="0.3em"></mspace><mi>ℒ</mi><mo stretchy="false">(</mo><msub><mi>p</mi><mtext>data</mtext></msub><mo>,</mo><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false">)</mo></math></div>
+<p><var>ℒ</var> 是衡量模型分布与目标分布差异的 <strong>Objective function（目标函数）</strong>；这里保留抽象写法，因为课件没有指定采用哪一种距离或损失。实际只能根据样本构造可计算的学习信号，不能假设已经知道整个真实分布后直接比较所有位置。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p><strong>教学示例：</strong>把所有输出暂时简化为三种图案 A、B、C，假设目标概率是(0.5,0.3,0.2)，某模型给出(0.5,0.5,0)。用一个仅供演示的平方差损失，计算为：</p>
+<div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>ℒ</mi><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>0.5</mn><mo>−</mo><mn>0.5</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mn>0.3</mn><mo>−</mo><mn>0.5</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mn>0.2</mn><mo>−</mo><mn>0</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>0.08</mn></math></div>
+<p>模型产生A时可能完全合理，但它永远不产生C，且过多产生B，因此分布仍有偏差。把概率调整为(0.5,0.3,0.2)后，上述演示损失变成0。这说明<strong>偶尔产生一个逼真样本，不足以证明已经学好了整个分布</strong>。真实图像空间远大于这三个类别，平方差也只是本例选择，不是课件指定的统一训练算法。</p>
+<p class="source">［Week1_lecture.pdf，第74、78、80–81页；三图案分布与平方差计算为教学示例。］</p>
+
+<p class="memory-cue">记忆线索：一个样本漂亮，不代表整套生成频率正确。</p><div class="checkpoint"><p><strong>理解检查：</strong>模型只生成A，而目标A/B/C概率为0.5/0.3/0.2，缺的是什么？</p><details><summary>查看解析</summary><div class="answer"><p>缺少B与C的覆盖，且A出现过多。评价分布必须看不同结果的概率分配，不能只看一次A是否逼真。</p></div></details></div><h3 id="sampling-density">Sampling vs. Density estimation（采样与密度估计）：两种不同的使用方式</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：这一区分决定一个生成模型究竟能产生样本，还是还能计算给定样本处的概率质量或密度值。</span></div><p>训练得到分布后，可以有两种操作。<strong>Sampling（采样）</strong>从模型分布中抽取一个新的结果：第75页箭头从红色估计分布指向一张新狗图。符号可以更精确地写成：</p>
+<div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msup><mi>x</mi><mo>′</mo></msup><mo>∼</mo><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo>|</mo><mi>y</mi><mo stretchy="false">)</mo></math></div>
+<p><var>x′</var> 是新抽到的样本；<var>y</var> 是条件，例如“狗”；下标 <var>θ</var> 提醒我们使用的是学习出的模型分布。反复采样通常得到不同结果，但某个高概率结果也可能重复，所以“新采样”不保证每次内容都唯一，更不自动保证正确、符合全部提示或与训练样本完全无重合。</p>
+<p><strong>Density estimation（密度估计）</strong>则反过来给定一个候选 <var>x</var>，询问模型在该位置给出的 <var>p<sub>θ</sub>(x|y)</var> 是多少。第76页用猫图与分布相连来提出这个查询。图中没有数值、也没有明确给定条件标签，因此不能从这张图计算出猫的密度，更不能自行补成某个百分比。</p>
+<div class="table-wrap"><table><thead><tr><th>操作</th><th>给定什么</th><th>得到什么</th></tr></thead><tbody><tr><td>Sampling（采样）</td><td>模型，以及可选条件</td><td>一个样本，例如图像或文本</td></tr><tr><td>Density estimation（密度估计）</td><td>模型、候选样本，以及可选条件</td><td>该位置的概率质量或密度值</td></tr></tbody></table></div>
+<p>第80页把密度估计标为 <strong>optional（可选）</strong>，因为能够生成样本，并不意味着能够高效算出任意样本的归一化概率或密度。二者是不同能力；采样也不是永远选取最高概率结果。接着上例，理想采样在大量抽取时大约50%得到A、30%得到B、20%得到C；若每次都挑概率最大的A，输出分布会变成全部集中于A。</p>
+<p class="source">［Week1_lecture.pdf，第75–76、80页；概率质量与密度区分、采样和取最大值的比较为教学补充。］</p>
+
+<p class="memory-cue">记忆线索：产生结果和给结果打概率，是两种查询。</p><div class="checkpoint"><p><strong>理解检查：</strong>总选概率最大的A，是否还是按0.5/0.3/0.2采样？</p><details><summary>查看解析</summary><div class="answer"><p>不是。实际输出概率成了1/0/0；取最大值是决策规则，不是保留原分布比例的随机抽取。</p></div></details></div><h3 id="generator-map" data-aliases="潜变量|采样|分布映射">Generator mapping（生成映射）：把简单随机输入变成复杂样本</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：明确“样本上的函数”和“函数诱导的分布”之别，才能读懂课件的核心生成公式。</span></div><p><strong>前置补充：</strong>在一维情况下，<strong>Gaussian distribution（高斯分布）</strong>的密度呈钟形，均值控制中心，方差控制分散程度；前面例子中的 <strong>Uniform distribution（均匀分布）</strong>则在指定区间内具有相同密度。</p>
+<div class="importance"><span class="rating">高斯分布的重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：它是课件选用的简单随机来源，理解其形状与尺度有助于解释生成器的输入。</span></div><p>我们容易从这些简单分布抽取数值，却很难直接按自然图像的复杂规律抽取所有像素。课件第78–79页提出：先从简单分布 <var>π</var> 抽一个潜变量 <var>z</var>，再让神经网络 <var>g<sub>θ</sub></var> 把它变成样本。<var>π</var> 是分布，<var>z</var> 是其中一次取值，两者不能混用。</p>
+<div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mi>g</mi><mi>θ</mi></msub><mo>:</mo><mi>𝒵</mi><mo>→</mo><mi>𝒳</mi><mo>,</mo><mspace width="1em"></mspace><mi>Z</mi><mo>∼</mo><mi>π</mi><mo>,</mo><mspace width="1em"></mspace><mi>X</mi><mo>=</mo><msub><mi>g</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><mi>Z</mi><mo stretchy="false">)</mo></math></div>
+<p><var>𝒵</var> 是潜变量可取值的空间，<var>𝒳</var> 是输出样本的空间；大写 <var>Z</var>、<var>X</var> 表示随机变量。这一行中，<strong>网络实际接收的是一个点 <var>z</var>，输出的是一个样本 <var>g<sub>θ</sub>(z)</var></strong>。让输入反复随机变化，所有输出出现的规律才构成模型分布 <var>p<sub>g</sub></var>。</p>
+<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+<p>课件用 <var>π→g(π)</var> 简写“由 <var>g</var> 诱导出的输出分布”。更明确地记 <var>p<sub>g</sub></var> 为 <var>g<sub>θ</sub>(Z)</var> 的分布，训练目标就是让 <var>p<sub>g</sub></var> 接近 <var>p<sub>data</sub></var>。这不表示把概率密度曲线作为一张图送入网络，也不表示 <var>g</var> 必须可逆。第79页的“<var>g(z)∼p<sub>x</sub></var>”是在表达希望达到的分布关系，训练尚未成功时不保证成立。</p>
+<p><strong>完成的教学示例：</strong>沿用目标图案概率(0.5,0.3,0.2)，从0到1的均匀分布抽取 <var>z</var>，手工定义：</p>
+<div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>g</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo>{</mo><mtable columnalign="left left"><mtr><mtd><mtext>A</mtext></mtd><mtd><mn>0</mn><mo>≤</mo><mi>z</mi><mo>&lt;</mo><mn>0.5</mn></mtd></mtr><mtr><mtd><mtext>B</mtext></mtd><mtd><mn>0.5</mn><mo>≤</mo><mi>z</mi><mo>&lt;</mo><mn>0.8</mn></mtd></mtr><mtr><mtd><mtext>C</mtext></mtd><mtd><mn>0.8</mn><mo>≤</mo><mi>z</mi><mo>≤</mo><mn>1</mn></mtd></mtr></mtable></mrow></math></div>
+<p>抽到0.12时输出A，抽到0.65时输出B，抽到0.93时输出C。为什么输出概率正好符合目标？均匀分布中，一个区间的概率等于它的长度；三个输入区间的长度分别是0.5、0.3、0.2。<strong>映射本身完全确定，随机性来自抽取 <var>z</var></strong>。这个分段函数是解释机制的手工玩具，不是实际神经网络训练方法；实际模型用大量参数学习复杂映射，未必能得到精确匹配。</p>
+<p>这个例子也解释了生成的多样性：只改变随机输入就能改变输出；如果 <var>g</var> 忽略 <var>z</var>，总是输出A，则无论输入多随机，输出分布仍只集中在A。随机噪声本身不能保证结果多样或合理，网络必须学会如何使用它。</p>
+<p class="source">［Week1_lecture.pdf，第78–79、81页；映射的严谨记法、简写澄清与分段生成例子为教学补充。］</p>
+
+<p class="memory-cue">记忆线索：先随机取一个点，再让函数把点变成样本。</p><div class="checkpoint"><p><strong>理解检查：</strong>把B区间改成[0.5,0.9)，C改成[0.9,1]，输出概率怎样变？</p><details><summary>查看解析</summary><div class="answer"><p>A仍0.5，B变0.4，C变0.1；概率来自各输入区间的长度，不由输出名称决定。</p></div></details></div><h3 id="generative-workflow">Generative modeling workflow（生成建模流程）：问题、表示、目标、优化、使用</h3>
+<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：它给出阅读后续各种生成模型时可反复使用的结构，避免只记网络名字。</span></div><p>第80页列出五个环节。把它们连接起来看，才能理解“有一个很深的网络”为什么还不足以定义一个生成模型：</p>
+<div class="table-wrap"><table><thead><tr><th>环节</th><th>要作出的决定</th><th>贯穿的图像生成示例</th></tr></thead><tbody>
+<tr><td>Formulation（问题表述）</td><td>明确随机变量、条件，以及如何把复杂分布分解成可处理的部分。</td><td>目标是无条件生成图像，还是给定“狗”后生成图像？哪些部分已知、哪些要生成？</td></tr>
+<tr><td>Representation（表示）</td><td>选用网络和内部表示来表达数据及分布。</td><td>怎样用网络把潜变量或已有上下文变成图像相关的表示？</td></tr>
+<tr><td>Objective function（目标函数）</td><td>定义什么叫分布学得好，并构造可计算的训练信号。</td><td>模型是否只会少数图像类型，是否与训练数据的规律一致？</td></tr>
+<tr><td>Optimization（优化）</td><td>调整网络参数，必要时也调整所选分解或其中的可学习部分。</td><td>使用训练样本和梯度更新，使目标函数改善；这一步不会自动弥补错误的任务定义。</td></tr>
+<tr><td>Inference（推断／使用）</td><td>设计采样器，以及模型支持时的概率或密度计算方式。</td><td>训练后如何产生新图像？是否还能计算给定图像的密度？</td></tr>
+</tbody></table></div>
+<p>其中 <strong>Decomposition（分解）</strong>的直觉是把一个大概率问题拆成较小问题。一个简单的教学表达是：</p>
+<div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>p</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><msub><mi>x</mi><mn>3</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mi>p</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>|</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mi>p</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>3</mn></msub><mo>|</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="false">)</mo></math></div>
+<p>它说可以先描述第一个元素的概率，再描述给定第一个后的第二个，最后描述给定前两个后的第三个。条件保留了元素之间的依赖；不能未经假设就改成三个互不相关的概率相乘。这只是解释“分解”的前置示例，课件第80页未指定所有生成模型都必须按这种顺序工作。</p>
+<p class="source">［Week1_lecture.pdf，第80页；三变量概率分解为教学补充。］</p>
+
+<p class="memory-cue">记忆线索：先明确分布，再选表示、目标、优化与使用方式。</p><div class="checkpoint"><p><strong>理解检查：</strong>把三变量链式式子改为p(x₁)p(x₂)p(x₃)，需要什么额外前提？</p><details><summary>查看解析</summary><div class="answer"><p>需要三者联合独立等足够条件。原来的条件项保留依赖，不能只为计算方便删掉条件。</p></div></details></div><h3 id="model-family-preview">Generative model families（生成模型家族）：认识课件截图中的名称</h3>
+<div class="importance"><span class="rating">重要性：★★☆☆☆ · 2/5 局部拓展</span><span>理由：这些名称出现在引入截图中，认识其共同目标即可，不宜把本周的导读误当作完整算法讲授。</span></div><p>第72页的聊天截图可读部分还列举了几个模型家族。以下只解释它们在分布建模中的角色，细节留给相应课程内容；每一行单独给出当前范围下的重要性。</p>
+<div class="table-wrap"><table><thead><tr><th>名称与当前评级</th><th>它的基本意思</th><th>当前评级理由</th></tr></thead><tbody>
+<tr><td>Gaussian Mixture Model（高斯混合模型，GMM）<br>★★☆☆☆ · 2/5</td><td>先按概率选择一个成分，再从该成分的高斯分布取样。多个简单成分可组合成有多个高密度区域的分布。</td><td>支撑“复杂分布可由简单部分组成”的直觉。</td></tr>
+<tr><td>Hidden Markov Model（隐马尔可夫模型，HMM）<br>★★☆☆☆ · 2/5</td><td>用随时间变化的隐藏状态产生观测序列；标准模型假设下一状态只依赖当前状态，观测由相应状态产生。</td><td>说明序列的概率生成早于深度网络，并有明确依赖假设。</td></tr>
+<tr><td>Naive Bayes（朴素贝叶斯）<br>★★☆☆☆ · 2/5</td><td>学习类别概率及给定类别时的特征分布，并假设特征在给定类别后相互独立；常用这些分布来做分类。</td><td>提醒“生成式建模”描述学习对象，也可以服务判别任务。</td></tr>
+<tr><td>Variational Autoencoder（变分自编码器，VAE）<br>★★☆☆☆ · 2/5</td><td>用潜变量描述数据变化，并学习从潜变量产生数据的过程；训练还需要根据观测推断潜变量的近似机制。</td><td>是潜变量生成的一种后续实现，本页没有展开其目标函数。</td></tr>
+<tr><td>Generative Adversarial Network（生成对抗网络，GAN）<br>★★☆☆☆ · 2/5</td><td>生成器产生样本，判别器尝试区分真实与生成样本，两者的训练相互提供学习信号。</td><td>本周主要介绍它的历史角色，此处仅建立生成器与判别器相互提供学习信号的直觉，完整算法留待后续。</td></tr>
+<tr><td>Diffusion model（扩散模型）<br>★★☆☆☆ · 2/5</td><td>学习与逐步加噪过程相对应的去噪生成过程，从噪声逐步形成样本。</td><td>连接前面的文生图示例；本周并未给出噪声过程或训练推导。</td></tr>
+</tbody></table></div>
+<p>这些方法并非都需要深度神经网络，也不是都用同样方式计算概率、训练或采样。截图底部有被输入框遮挡的内容，未把遮挡文字当作已读内容；这里覆盖可辨认的模型名称与所需释义，不补造截图中不可见的条目。</p>
+<p class="source">［Week1_lecture.pdf，第72页内嵌聊天截图的可读部分；基本机制为术语教学补充，截图本身不是原始论文来源。］</p>
+
+<h3 id="week1-synthesis">Representation learning（表示学习）的两种对象：样本与分布</h3>
+<div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：它把本周前后两条线接起来，是理解课程为何先回顾感知网络的关键。</span></div><p>第77–78、81页并列了两种学习对象。第一种是<strong>表示一个数据实例</strong>：把原始输入 <var>x</var> 变成特征或任务输出 <var>f(x)</var>，在监督任务中用目标 <var>y</var> 计算损失。第二种是<strong>表示数据出现的分布</strong>：把简单随机来源经生成机制变成模型分布，再让这个分布接近数据分布。</p>
+<div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtable columnalign="left"><mtr><mtd><mi>x</mi><mo>↦</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width="1em"></mspace><mi>ℒ</mi><mo stretchy="false">(</mo><mi>y</mi><mo>,</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mtd></mtr><mtr><mtd><mi>Z</mi><mo>∼</mo><mi>π</mi><mo>,</mo><mspace width="0.6em"></mspace><mi>X</mi><mo>=</mo><mi>g</mi><mo stretchy="false">(</mo><mi>Z</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width="1em"></mspace><mi>ℒ</mi><mo stretchy="false">(</mo><msub><mi>p</mi><mtext>data</mtext></msub><mo>,</mo><msub><mi>p</mi><mi>g</mi></msub><mo stretchy="false">)</mo></mtd></mtr></mtable></math></div>
+<p>第一行的比较对象是一个预测与它的目标；第二行比较的是两套概率规律。公式只给出概念结构，不指定所有任务使用同一种损失。深度网络把简单模块组合成复杂函数，使原始像素、词或波形能够变成有用表示；生成模型继续利用这种能力表达复杂分布。课件最后说两者常常一起做，是因为生成过程本身也需要好的内部表示，感知任务学到的模块也能成为生成模型的部件。是否“生成”由任务与分布建模方式决定，不能只看网络叫 CNN、RNN 还是 Transformer。</p>
+<p class="source">［Week1_lecture.pdf，第77–78、81页；第82页仅致谢。本段将第78页的g(π)按前文解释写成模型分布p<sub>g</sub>，保留其原有含义并避免把样本映射与分布混写。］</p>
+<div class="checkpoint"><p><strong>理解检查：</strong>一个模型总能画出同一张非常逼真的狗图，能否据此说它学好了“狗图像分布”？</p><details><summary>查看解析</summary><div class="answer"><p><strong>答案与理由：</strong>不能。它可能对某一个样本很成功，但输出分布只集中在一张图上，缺少目标分布中的不同姿态、背景与外观。需要同时考察样本合理性和整个输出分布是否覆盖应有的变化；仅有随机输入也不保证生成器会使用这些变化。</p></div></details></div>
+<p class="memory-cue">记忆线索：网络处理样本，生成目标约束样本出现的整套规律。</p><div class="checkpoint"><p><strong>理解检查：</strong>同一个CNN为何既可能用于分类，又可能出现在生成器中？</p><details><summary>查看解析</summary><div class="answer"><p>CNN是一种计算与表示模块；是否生成取决于它被用来输出什么、怎样建模与训练，不能由模块名称决定。</p></div></details></div></section>
+
+
+<section>
+<h2 id="course">Course guide（课程安排与学习资源）</h2>
+<p class="callout">本节记录Week1资料中的安排，供查阅，不把旧课件当作实时公告。周次、地点和考核要求如有变更，以课程Canvas及学校邮件通知为准。</p>
+<article>
+<h3 id="guide-2">Course roadmap（课程路线）：Week1在整门课中的位置</h3>
+<div class="importance"><span class="rating">重要性：★★☆☆☆ · 2/5 局部拓展</span><span>理由：帮助安排学习顺序，但不代替各模型原理的学习。</span></div><p>Week1先建立感知与生成的区别、表示学习和神经网络构件的共同基础。书面计划随后安排：Week2 概率分布基础；Week3 Autoregressive model（自回归模型，AR）；Week4 Large language model（大语言模型，LLM）；Week5 GAN；Week6 Variational autoencoder（变分自编码器，VAE）；Week7 Diffusion model（扩散模型）；Week8 Agent（智能体）；Week9 3D generation（三维生成）；Week10 高级专题；Week11–13课程展示。这些是课程主题导航，未在Week1详细讲授的模型不据此补写成完整章节。</p>
+<p>课程采用讲授、Tutorial（辅导课）、Google Colab代码实践、作业、项目及期末考试。实验使用PyTorch；在学习概念后可回到实验观察张量形状、训练模式与输出。课件列出的参考资源：</p>
+<ul><li>David Foster，<em>Generative Deep Learning: Teaching Machines To Paint, Write, Compose, and Play</em>，第2版，O’Reilly，2023；课件附<a href="https://github.com/davidADSP/Generative_Deep_Learning_2nd_Edition" rel="noopener noreferrer">配套代码仓库</a>。</li><li>Omar Sanseviero、Pedro Cuenca、Apolinário Passos、Jonathan Whitaker，<em>Hands-On Generative AI with Transformers and Diffusion Models</em>，O’Reilly，2024。</li><li><em>Basic Generative AI: Beginner's Guide to Artificial Intelligence, ChatGPT and Machine Learning, Practical AI Applications</em>，Freeman Publishing，2024。</li><li><a href="https://pytorch.org/docs/stable/index.html" rel="noopener noreferrer">PyTorch官方文档</a>。上述资源是课件推荐入口，本笔记没有以它们替换或扩充本周授课范围。</li></ul>
+<p class="source">来源：［CS5494-Intro.pdf，第2、4–5页］。T Part 1 14:46口头预告GAN在第3/4周，与书面Week5不一致；此处保留书面计划并明确这一差异。</p>
+</article>
+<article>
+<h3 id="guide-3">Assessment（考核）：作业、项目与个人考试</h3>
+<div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：影响课程工作安排；此评级表示学习使用价值，不表示题目出现概率。</span></div><div class="table-wrap"><table><thead><tr><th>项目</th><th>占总评</th><th>Week1书面安排</th></tr></thead><tbody><tr><td>Final examination（期末考试）</td><td>40%</td><td>个人完成；考试日期未在材料中给出。</td></tr><tr><td>Assignment（作业）</td><td>20%</td><td>Week3发布，Week7截止，1–3人一组。</td></tr><tr><td>Project（课程项目）</td><td>40%</td><td>Week6发布，Week13截止，1–3人一组；报告占总评30%，展示占总评10%，展示在Week11–13。</td></tr></tbody></table></div>
+<p class="source">期末是否允许携带打印资料、AI辅助作业的具体范围等口头说明，尚缺本目录中的最终书面确认；请按正式课程公告执行。未据此推导个人考试或作业权限。</p><p>组员应承担相近工作量，并明确列出分工。课堂以A/B/C贡献40%/40%/20%说明个人成绩可能随贡献调整；若未注明，教师口头表示同组同分。资料未给“贡献百分比→个人得分”的计算公式，因此不能自行按比例乘项目分。</p>
+<p class="source">来源：［CS5494-Intro.pdf，第5–6页；Week1_Intro&amp;lecture_transcript.txt，Part 1 00:00–02:35］。转录“Week11到30”按书面Week11–13修正。</p>
+</article>
+<article>
+<h3 id="guide-4">Late submission（迟交）：按该项满分计算扣分</h3>
+<div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：扣分基数及不足一天的计算方式容易误读，会直接影响提交决策。</span></div><p>没有获批特殊安排时，每迟交一天或不足一天，扣该项<strong>最高可得分的5%</strong>；课件另规定迟交十天之后得零分，不能把前面的线性扣减公式无限延长。材料用一个占总评40%的假设任务举例，而不是把本课20%的作业权重改成40%。</p>
+<p>迟1小时算1天，扣40%×5%=2个总评百分点，因此最高为38%；迟28小时算2天，扣4个百分点，最高为36%。这里的5%是任务满分的比例，不是直接从总评扣5个百分点。转录Part 1 03:08的“50%”“3%”与课件和前一句冲突，属于不可直接照录的数字。</p>
+<p>课件提醒临近截止时Google Colab/GPU配额可能不足，课堂用“许多小组同时需要少量GPU”的假设说明争用，未承诺固定GPU数量。尽早完成和提交，截止前可重交；不要将能否及时获得GPU作为按时提交的前提。</p>
+<p class="source">来源：［CS5494-Intro.pdf，第7页；Week1_Intro&amp;lecture_transcript.txt，Part 1 02:43–05:16］。精确到第十天边界的执行口径未进一步解释，有实际需要时查看课程正式规则。</p>
+</article>
+<article><h3 id="guide-5">Logistics and Communication（课程安排与沟通）</h3><p>上课、辅导、联系方式和特殊安排请以 <a href="https://canvas.cityu.edu.hk/courses/70599" rel="noopener noreferrer">Canvas 课程公告</a>为准。</p></article>
+</section>
+
+
+<section>
+<h2 id="coverage">Sources and limitations（来源覆盖与资料限制）</h2>
+<p>页码按PDF实际页序，从1开始；T的两段录音各自重新计时，引用中的Part不能省略。中文转录是逐段机器翻译，和英文误识别不构成两份独立证据。本笔记不使用Week2、Week3或作业文件推测本周内容。</p>
+<div class="table-wrap"><table><thead><tr><th>自然主题</th><th>来源范围</th><th>笔记位置与处理</th></tr></thead><tbody>
+<tr><td>课程组织、资源、考核、政策</td><td>I 第1–8页；T Part 1 00:00–06:27、12:16–13:00</td><td><a href="#course">课程安排</a>；封面、致谢无需独立知识块。</td></tr>
+<tr><td>生成应用、历史、共同特点</td><td>Week1_lecture.pdf 第1–11页；T Part 1 06:35–17:49</td><td><a href="#orientation">第1节</a>；视频限静态页面和可辨转录。</td></tr>
+<tr><td>判别/生成、XOR、表示与组合空间</td><td>Week1_lecture.pdf 第12–19页；T Part 1 17:56–32:39</td><td><a href="#representation">第2节</a>；含红蓝车、围棋、RGB和规模图。</td></tr>
+<tr><td>LeNet、卷积、池化、形状</td><td>Week1_lecture.pdf 第20–25页；T Part 1 32:47–42:53</td><td><a href="#cnn">第3节</a>；完整池化计算与形状链。</td></tr>
+<tr><td>AlexNet、ReLU、并行、训练技巧</td><td>Week1_lecture.pdf 第26–27页；T Part 2 00:00–06:55</td><td><a href="#alexnet">AlexNet及相邻知识块</a>；MNIST数字独立核实。</td></tr>
+<tr><td>可视化、迁移、VGG</td><td>Week1_lecture.pdf 第28–36页；T Part 2 06:59–17:08</td><td><a href="#visualization">可视化至VGG</a>；五层可视化均已检查。</td></tr>
+<tr><td>初始化、前后向信号</td><td>Week1_lecture.pdf 第37–40页；T Part 2 17:17–23:47</td><td><a href="#deep">第4节</a>；补齐独立性、方差与二阶矩条件。</td></tr>
+<tr><td>Inception与瓶颈</td><td>Week1_lecture.pdf 第41–42页；T Part 2 23:57–28:22</td><td><a href="#inception">Inception与瓶颈</a>；解释拼接，计入1×1参数成本。</td></tr>
+<tr><td>BN、训练/测试、归一化变种</td><td>Week1_lecture.pdf 第43–49页；T Part 2 28:39–33:40</td><td><a href="#batchnorm">BN及统计范围</a>；公式、曲线、LN/IN/GN均纳入。</td></tr>
+<tr><td>ResNet退化、残差与结果</td><td>Week1_lecture.pdf 第50–59页；T Part 2 33:48–40:25</td><td><a href="#deep">第4节后半</a>；区分训练/测试、top-1/top-5。</td></tr>
+<tr><td>RNN、LSTM、序列CNN、WaveNet</td><td>Week1_lecture.pdf 第60–65页；T Part 2 40:25–44:34</td><td><a href="#sequence">第5节</a>；时间与深度、感受野和因果条件。</td></tr>
+<tr><td>Attention、Transformer、ViT与应用</td><td>Week1_lecture.pdf 第66–69页；T Part 2 44:34–46:07</td><td><a href="#attention">第5节后半</a>；课堂简讲，按图补释。</td></tr>
+<tr><td>判别/生成再比较、概率建模与分布表示</td><td>Week1_lecture.pdf 第70–79页</td><td><a href="#probability">第6节预习</a>；本次转录未展开。</td></tr>
+<tr><td>生成模型五环节与课程总结</td><td>Week1_lecture.pdf 第80–82页</td><td><a href="#probability">第6节末尾</a>；第82页为致谢。</td></tr>
+</tbody></table></div>
+<h4 id="guide-6">Corrections and gaps（校正与资料缺口）</h4>
+<ul class="issues"><li><strong>可核对的转录误词已规范化：</strong>Canvas、Convolution、Pooling、LeNet、ReLU等按对应课件恢复；LeNet的32→28→14→10→5及120→84→10、AlexNet6000万参数按课件修正。</li><li><strong>课件自身需限定：</strong>MNIST“50,000”缺少数据划分说明；初始化公式有简化假设；“Attention无参数”仅适用给定Q/K/V后的部分运算；GNMT“16层”需区分编码器与解码器；ResNet5.7%是所示top-5误差。解释已在对应知识块给出。</li><li><strong>科学与历史旁述：</strong>蛋白质设计与诺奖进展的联系、ICLR早年历史、转录“2020 GPT3.5”等未得到这组材料充分支持，未转写成确定知识；RFdiffusion不被表述为“模型本身获诺奖”。天气预测一例经原论文核实为强调确定性预测，已注明。</li><li><strong>原始媒体缺口：</strong>目录只有两份PDF和文字转录，没有原始录音或独立视频文件；不能复听严重误识别的专名，也不能还原视频播放全貌。课件第24、27页有文字叠加，笔记采用可核对文本、结构与计算重排，没有把重叠版面当成可读原图使用。</li><li><strong>课程安排缺口：</strong>可携打印材料的考试形式来自口头预计，具体考试日期、个人辅导班分配和后续变更未在资料中给出；不自行补齐。</li></ul>
+<p>少量外部资料仅用于核实上述具体细节，均在正文附近给出原始来源链接；自拟例子、公式展开与教学示意图已标注。评级按本周知识依赖判断，不能从这些星级推断考试范围或出题概率。</p>
+</section>
+</article><nav class="sequence" aria-label="相邻章节"></nav>
+</main><footer><a href="../../index.html">课程首页</a> · <a href="https://canvas.cityu.edu.hk/courses/70599">CityUHK Canvas</a> · <a href="https://github.com/yqia03/Topics-in-Generative-AI-learning-notes-and-files-CityUHK-cs5494">GitHub</a></footer>
+</body></html>

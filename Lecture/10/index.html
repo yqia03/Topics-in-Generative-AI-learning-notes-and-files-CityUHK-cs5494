@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN" data-root="../../index.html" data-lesson="1"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CityUHK CS5494 生成式 AI 入门学习教材">
+<meta name="color-scheme" content="light dark"><title>Foundation Models and CLIP（基础模型与图文匹配） · CS5494</title>
+<link rel="stylesheet" href="../../assets/textbook.css"><link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search.js" defer></script><script src="../../assets/app.js" defer></script>
+</head><body><a class="skip-link" href="#main">跳到正文</a>
+<header class="sitebar"><a class="brand" href="../../index.html">CS<span>5494</span></a>
+<nav aria-label="站点入口"><a href="../../index.html">课 程</a><a href="../../Assignment/index.html">作 业</a><a href="../../Project/index.html">项 目</a><a href="../../Tutorials/index.html">实 操</a></nav>
+<div class="controls"><button type="button" data-show="toc">目录</button><button type="button" data-show="search">搜索</button><button type="button" id="theme" aria-label="切换深浅主题">主题</button></div>
+</header>
+<dialog id="toc" aria-labelledby="toc-heading"><div class="dialog-top"><h2 id="toc-heading">阅读目录</h2><button data-close type="button">关闭</button></div>
+<h3>本页</h3><ol><li><a href="#reusable-foundation">Foundation Models（基础模型）</a></li><li><a href="#transfer">Pretraining and transfer（预训练与迁移）</a></li><li><a href="#contrastive-readout">Contrastive Learning and CLIP（对比学习与 CLIP）</a></li><li><a href="#simclr">SimCLR（从同一张图学到视觉表示）</a></li><li><a href="#clip-loss">CLIP Training Objective（图文对比训练目标）</a></li><li><a href="#zero-shot">Zero-shot Classification and Linear Probe（零样本分类与线性探针）</a></li></ol><h3>课程</h3><ol><li><a href="../01/index.html">01 · Perception and Generation（感知与生成）</a></li><li><a href="../02/index.html">02 · Probability Distributions（概率分布基础）</a></li><li><a href="../03/index.html">03 · Autoregressive Models（自回归模型）</a></li><li><a href="../04/index.html">04 · Large Language Model Foundations（大语言模型基础）</a></li><li><a href="../05/index.html">05 · Generative Adversarial Networks（生成对抗网络）</a></li><li><a href="../06/index.html">06 · Variational Autoencoders（变分自编码器）</a></li><li><a href="../07/index.html">07 · Diffusion Models（扩散模型）</a></li><li><a href="../08-09/index.html">08-09 · 3D Vision and AI Agents（三维视觉与智能体）</a></li><li><a href="index.html">10 · Large Foundation Models: VLM &amp; VLA（大型基础模型）</a></li></ol></dialog>
+<dialog id="search" aria-labelledby="search-heading"><div class="dialog-top"><h2 id="search-heading">全文搜索</h2><button data-close type="button">关闭</button></div>
+<label for="query">搜索概念、英文术语或缩写</label><input id="query" type="search" autocomplete="off" placeholder="例如：KV cache、ELBO、对比学习">
+<p id="search-status" role="status">输入后开始搜索</p><ol id="results"></ol></dialog>
+<noscript><details><summary>课程导航</summary><ol><li><a href="../01/index.html">01 · Perception and Generation（感知与生成）</a></li><li><a href="../02/index.html">02 · Probability Distributions（概率分布基础）</a></li><li><a href="../03/index.html">03 · Autoregressive Models（自回归模型）</a></li><li><a href="../04/index.html">04 · Large Language Model Foundations（大语言模型基础）</a></li><li><a href="../05/index.html">05 · Generative Adversarial Networks（生成对抗网络）</a></li><li><a href="../06/index.html">06 · Variational Autoencoders（变分自编码器）</a></li><li><a href="../07/index.html">07 · Diffusion Models（扩散模型）</a></li><li><a href="../08-09/index.html">08-09 · 3D Vision and AI Agents（三维视觉与智能体）</a></li><li><a href="index.html">10 · Large Foundation Models: VLM &amp; VLA（大型基础模型）</a></li></ol></details></noscript>
+<main id="main" class="reading lesson-content"><p class="badge">CITYUHK · TOPICS IN GENERATIVE AI</p><h1 id="page-title">Foundation Models and CLIP（基础模型与图文匹配）</h1>
+<aside class="progress"><progress id="progress" value="0" max="100" aria-label="阅读进度"></progress><span id="progress-label">0%</span><button id="resume" hidden>继续上次位置</button></aside>
+<p class="intro">从图文对比匹配到视觉问答、分割与机器人动作。</p><p class="source">课堂原文件、图示与转录不在公开版本提供。<a href="https://canvas.cityu.edu.hk/courses/70599/files">Canvas 课程资料</a>（需学校账号）。</p><details class="chapters"><summary>Lecture 10 · 本讲章节</summary><ol><li><a href="index.html">Foundation Models and CLIP（基础模型与图文匹配）</a></li><li><a href="chapters/02-vision-language.html">Vision-Language and Segmentation（视觉语言与分割）</a></li><li><a href="chapters/03-embodied.html">Vision-Language-Action Models（视觉-语言-动作模型）</a></li></ol></details><article class="textbook-body"><section class="learning-goals"><p>从同一张教学示例：一张桌子上同时放着蓝杯、红碗和茶包。我们要从“找出哪张图对得上描述”学到“解释哪一个东西能装茶”，最后区分“描述物体”和“安全地移动物体”。本章先练会把图文配对转化成分类；后续章再处理生成、分割和连续动作。</p></section>
+<h2 id="reusable-foundation">Foundation Models（基础模型）</h2>
+<h3 id="transfer">Pretraining and transfer（预训练与迁移）</h3>
+<p class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>｜同一套预训练特征如何跨任务使用，是理解后面四类架构的共同起点。</p>
+<p>假设你先训练分类器判断照片里有没有杯子。若后来要按“桌边的蓝杯”检索照片，原来的一个“有／没有”输出装不下颜色和位置。另一种路线是先训练编码器把图片变成包含多种信息的向量，再为不同任务选择不同的读法。第一阶段叫 <strong>Pretraining（预训练）</strong>，第二阶段将得到的能力移用到下游任务，叫 <strong>Transfer（迁移）</strong>。下游不一定需要重新训练编码器：可以直接用已有模型、训练一个小输出层，或让一部分乃至全部模型参数继续学习。</p>
+<p>同一个 GPT 类模型可以通过改变输入完成续写和摘要；但文本模型不会因为参数多就自动获得视觉输入。视觉分类、视觉问答、分割、音频识别和图像生成也各有可以复用的基础模型。判断重点是<strong>能否有效适配一组任务</strong>，不是参数超过多少。规模、数据量与自监督是常见特征，不是充分条件；跨任务也不等于每项都稳健。</p>
+<p class="memory-cue">记忆线索：先学能复用的表示，再问新任务怎样读它。</p>
+<details class="answer"><summary>理解检查：模型重达 70B，却只能给一台机器上的固定产品分合格／不合格，可以仅凭规模称它为基础模型吗？</summary><p>不能。规模并不能证明跨任务迁移。须看模型能否用同一套学到的表示适应多种实际任务。</p></details>
+<p class="source">来源：Lecture 10 课件 PDF 第 2–7 页；蓝杯场景是教学示例。</p>
+
+<h2 id="contrastive-readout">Contrastive Learning and CLIP（对比学习与 CLIP）</h2>
+<h3 id="simclr">SimCLR（从同一张图学到视觉表示）</h3>
+<p class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>｜先懂如何构造正负样本，才能把“同一张图”推广成“匹配的图和句子”。</p>
+<p>把原图裁剪再调一下色，得到第二个视图。人知道两个视图仍来自同一张照片；程序也能从增强操作直接知道它们的来源，不需要手工为图像贴“蓝杯”标签。这种从数据本身获得训练目标的方法叫 <strong>Self-supervised learning（自监督学习）</strong>。对头身只剩一角、颜色彻底改变等增强，要注意它可能删除下游真正有用的信息。“增强后应保持同一性”是人为选定的学习目标，不是总正确的事实。</p>
+<p>给每张图生成两个增强视图，编码器得到表征；投影头再把表征变成对比训练用的小向量。同一张原图的两个视图叫 <strong>Positive pair（正样本对）</strong>，当前训练批次里其他原图的视图作为候选负样本。损失鼓励正确配对在所有候选中取得更高相似度；只让正对接近不够，因为所有图都输出同一向量会使任务毫无区分力。SimCLR 训练后可移除对比用投影头，冻结编码器，用标签训练一个线性分类器检验表示是否分得开。</p>
+<div class="worked-example"><p class="callout-title">教学示例：先找同源视图</p><p>蓝杯图的原裁剪是查询；另一张裁剪来自同一原图，橙色水果图和另一张杯子图来自不同原图。若三项相似度分别是 0.8、0.1、0.7，正确配对排第一，最后一项却仍是难负例。另一张杯子也可能和查询属于同一类别，所以“负”只表示不是同一个原图，不是“语义必定不同”。</p></div>
+<p class="memory-cue">记忆线索：对比训练先定义“该比谁更像”，再让相似度学会区分。</p>
+<details class="answer"><summary>理解检查：把图像完全打乱再当作正视图，有什么后果？</summary><p>会让正对共享的信息减少，目标可能迫使模型忽略图像内容。增强要保留希望模型学到的辨别线索。</p></details>
+<p class="source">来源：课件第 8–14 页；<a href="https://proceedings.mlr.press/v119/chen20j.html" rel="noopener noreferrer">Chen 等，SimCLR</a>。</p>
+
+<h3 id="clip-loss" data-aliases="CLIP|InfoNCE|cosine similarity">CLIP Training Objective（图文对比训练目标）</h3>
+<p class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>｜这张配对得分表解释了 CLIP 怎样为图和语言建立共同空间。</p>
+<p><strong>Contrastive Language–Image Pretraining（图文对比预训练，CLIP）</strong>不是让两份图片增强互相匹配，而是让一张图和它的文字描述互相匹配。图像编码器与文本编码器各有参数；两者输出同维向量并做长度归一化。两个单位向量的点积就是余弦相似度。把一个批次的 <var>N</var> 张图和 <var>N</var> 个描述排成表，正确配对在对角线。每一行是“给图找描述”，每一列是“给描述找图”。双向计算负对数概率，再求平均。</p>
+<details class="prerequisite"><summary>基础补充：为什么归一化后点积表示方向而非长度？</summary><p>点积等于两向量长度的乘积，再乘夹角余弦。把各向量除以自己的长度后，长度因子都是 1。两个方向越同向，结果越接近 1。如果向量长度是 0，则该归一化公式不可直接应用。</p></details>
+<div class="math-display"><math display="block"><mrow><msub><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>·</mo><msub><mi>v</mi><mi>j</mi></msub></mrow><mi>τ</mi></mfrac><mo>,</mo><mspace width="0.5em"/><msub><mi>L</mi><mtext>行</mtext></msub><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mi>log</mi><mfrac><msup><mi>e</mi><msub><mi>s</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><msub><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></msup></mrow></mfrac></mrow></math></div>
+<p><var>u</var> 是图向量，<var>v</var> 是文本向量，<var>τ</var> 是正温度。列方向把分母改成遍历所有图像；完整损失为两个方向的平均。温度越低，同方向中分数差的影响越大，但温度并不会改变同一行的排序。</p>
+<div class="table-wrap"><table><caption>教学示例：两张图和两条描述的温度缩放后 logits</caption><thead><tr><th>图像</th><th>文字一：蓝色玻璃杯</th><th>文字二：红色陶瓷碗</th></tr></thead><tbody><tr><th>蓝杯照片</th><td>2</td><td>0</td></tr><tr><th>红碗照片</th><td>1</td><td>2</td></tr></tbody></table></div>
+<p>第一行正确文本的概率为 <strong>exp(2)/(exp(2)+exp(0)) ≈ 0.881</strong>；第二行为约 0.731。注意第一列对上蓝杯的概率却是约 0.731，因为竞争对象分数改为红碗图的 1。这样同时约束两方向，而不是认为“每张图有正确描述”就自动保证反向检索。</p>
+<p class="callout misconception">网上已有描述可以当作训练监督，不能称为“没有任何监督”或“数据没有人写过”；也不保证描述正确、细粒度结构完整或样本没有偏差。</p>
+<p class="memory-cue">记忆线索：同一张表，两种检索方向，共同抬高对角线。</p>
+<details class="answer"><summary>理解检查：第一行的两个分数都加 3，正确率的 softmax 概率会升高吗？</summary><p>不会。分子和分母都乘同一个 exp(3)，比例相同。但在列方向只改了一行，列概率可能变化。</p></details>
+<p class="source">来源：课件第 13–17 页；<a href="https://proceedings.mlr.press/v139/radford21a.html" rel="noopener noreferrer">Radford 等，CLIP</a>。例表为自拟。</p>
+
+<h3 id="zero-shot" data-aliases="zero-shot|linear probe|prompt ensemble">Zero-shot Classification and Linear Probe（零样本分类与线性探针）</h3>
+<p class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>｜决定新类别是否需要带标签的本地数据，以及部署时可以怎样改类别集合。</p>
+<p>冻结图像编码器，给每一类创建自然语言描述，文本编码器输出类原型。对新图求一次向量，与各文本原型求点积，选最大者。不更新模型、没有为当前分类任务用标签训练，就是这里的<strong>零样本分类</strong>。反之，<strong>Linear probe（线性探针）</strong>固定图像编码器，但要用下游带标签的数据拟合新的线性分类头。两者都可能冻结编码器，区别不在“有没有冻结”，而是分类权重从文字生成还是从标签学来。</p>
+<div class="worked-example"><p class="callout-title">教学示例：为什么要给类名加上下文？</p><p>新图是杯子。把类原型写成“杯”与“碗”，可能漏掉用途或材料。改用“桌上的玻璃茶杯”“盛茶的玻璃容器”两种同类描述，先分别编码、归一化，再在向量空间平均并重新归一化，得到同一个“杯”原型；对“碗”也做同样的操作。若最终相似度为杯 0.72、碗 0.51，就在当前候选里报“杯”。加入“玻璃量杯”作为第三类后，它仍可能赢，因此不能把 0.72 当作类别的绝对概率。</p></div>
+<p>CLIP 原论文报告从约 4 亿图文对训练，零样本在其 ImageNet 比较中可达到监督 ResNet-50 的水平，不能由此断言所有模型、数据集、提示都一样强。双塔将图片和文本分开编码，可以预计算库向量，所以适于大量候选的检索。更大的批次可能带来更多区分度高的负例，却也可能放大“本来语义相符却被当作负例”的问题。图和句的整体相似不必理解谁把谁放在哪：如两句话同样出现杯子与碗，但“碗里放小杯”和“小杯里放小碗”不等价。整图描述也常漏掉角落的小物体。</p>
+<p class="memory-cue">记忆线索：零样本让文本当分类器；线性探针用本地标签学分类器。</p>
+<details class="answer"><summary>理解检查：模型要区分很少见的两种课程器材，有 200 张本地标注图，可先怎么做？</summary><p>先用描述式提示建立零样本基线；再用训练集拟合探针，在未参与提示或探针选择的留出样本比较。两种设置应报告相同测试划分，不用测试结果反复挑提示。</p></details>
+<p class="source">来源：课件第 18–38 页；<a href="https://proceedings.mlr.press/v139/radford21a.html" rel="noopener noreferrer">CLIP 原论文</a>及 <a href="https://openaccess.thecvf.com/content/CVPR2022/html/Thrush_Winoground_Probing_Vision_and_Language_Models_for_Visio-Linguistic_Compositionality_CVPR_2022_paper.html" rel="noopener noreferrer">Winoground</a>。课件表述中的模型编号不用于替代论文原文。</p>
+<p class="chapter-bridge">到这里，模型能挑出一句匹配的描述。下一章看它怎样自己写一句话，并在需要时把像素区域交给分割器。</p>
+</article><nav class="sequence" aria-label="相邻章节"><a href="chapters/02-vision-language.html">下一章：Vision-Language and Segmentation（视觉语言与分割）</a></nav>
+</main><footer><a href="../../index.html">课程首页</a> · <a href="https://canvas.cityu.edu.hk/courses/70599">CityUHK Canvas</a> · <a href="https://github.com/yqia03/Topics-in-Generative-AI-learning-notes-and-files-CityUHK-cs5494">GitHub</a></footer>
+</body></html>

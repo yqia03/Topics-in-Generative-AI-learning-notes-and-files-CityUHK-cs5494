@@ -1,0 +1,43 @@
+:root{--paper:#f7fbfa;--panel:#fff;--line:#cfe0dc;--ink:#17312d;--muted:#47635e;--accent:#006f61}
+html[data-theme="dark"]{color-scheme:dark;--paper:#121d1c;--panel:#192927;--line:#38534f;--ink:#edf8f6;--muted:#b9d0cd;--accent:#93e3d0}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:.18em}button,input{font:inherit;color:inherit}button{cursor:pointer}button[hidden]{display:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sitebar{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.62rem clamp(.65rem,4vw,2.4rem);border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:1}
+.brand{display:inline-flex;align-items:center;gap:.16rem;font-size:1.25rem;font-weight:800;text-decoration:none;white-space:nowrap}
+.brand span{color:var(--ink)}
+.sitebar nav,.controls,.home-links,.sequence{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.sitebar nav{gap:clamp(.45rem,2vw,1.5rem)}
+.sitebar nav a{text-decoration:none;font-size:.9rem;white-space:nowrap}
+.controls button,dialog button,.progress button{background:var(--paper);border:1px solid var(--line);border-radius:.45rem;padding:.24rem .55rem;white-space:nowrap}
+.reading{max-width:54rem;padding:clamp(1rem,4vw,2.8rem);margin:auto}
+h1,h2,h3,h4,summary{color:var(--ink);scroll-margin-top:8rem}
+.badge{font-size:.77rem;font-weight:800;letter-spacing:.14em;color:var(--accent);margin-bottom:.5rem}
+.intro{font-size:1.12rem;color:var(--muted)}
+.home-links{margin:1rem 0 2.3rem}
+.home-links a,.sequence a{padding:.48rem .75rem;border:1px solid var(--line);border-radius:.4rem;background:var(--panel)}
+.lecture-cards{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.7rem}
+.lecture-cards a{display:grid;gap:.24rem;height:100%;padding:.95rem 1rem;border:1px solid var(--line);border-radius:.65rem;background:var(--panel);text-decoration:none}
+.lecture-cards a:hover,.lecture-cards a:focus-visible{border-color:var(--accent)}
+.lecture-cards span{font-size:.73rem;font-weight:800;letter-spacing:.09em}
+.lecture-cards strong{color:var(--ink)}.lecture-cards small,.source{color:var(--muted)}
+.progress{display:flex;gap:.55rem;align-items:center;margin-bottom:.8rem;color:var(--muted)}
+.progress progress{accent-color:var(--accent);width:min(14rem,55%)}
+.chapters{margin:.9rem 0;padding:.4rem .7rem;border:1px solid var(--line);border-radius:.45rem}
+.chapters summary{cursor:pointer;font-weight:700}
+dialog{max-height:80dvh;width:min(94vw,42rem);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:.55rem;padding:.7rem 1.15rem 1.1rem;overflow:auto}
+dialog::backdrop{background:rgba(2,18,17,.45)}
+.dialog-top{display:flex;align-items:center;gap:.6rem;justify-content:space-between}
+.dialog-top h2{margin:.25rem 0}
+#query{display:block;width:100%;border:1px solid var(--line);background:var(--paper);border-radius:.4rem;padding:.38rem .6rem}
+#results small{display:block;color:var(--muted);margin-bottom:.55rem}
+figure svg{max-width:100%;height:auto}pre,.table-wrap,.math-display{max-width:100%;overflow:auto}
+footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:1rem}
+@media (max-width:640px){.sitebar{flex-wrap:wrap}.sitebar nav{order:3;justify-content:space-between;width:100%;padding-inline:.23rem}.reading{padding-top:.75rem}}
+:root{color-scheme:light;--surface:var(--panel);--accent-soft:#e5f4ee;--example:#edf5f8;--caution:#895021;--caution-soft:#fff4e5;--code:#edf1ef;--radius:.55rem;--font-mono:ui-monospace,Menlo,monospace}
+html[data-theme="dark"]{--accent-soft:#243d38;--example:#213237;--caution:#f1c69a;--caution-soft:#3e3026;--code:#253c38}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.72}
+.lesson-content code,.lesson-content pre{background:var(--code)}
+.lesson-content p code,.lesson-content td code,.lesson-content li code{overflow-wrap:anywhere;white-space:break-spaces}
+.lesson-content .textbook-body,.lesson-content article,.lesson-content section{min-width:0}
