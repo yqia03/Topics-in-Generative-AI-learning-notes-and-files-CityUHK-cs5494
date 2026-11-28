@@ -159,13 +159,26 @@ def build(course):
     cards=''.join(f'<li><a href="Lecture/{num}/index.html"><span>LECTURE {num}</span><strong>{esc(title)}</strong><small>{esc(desc)}</small></a></li>' for num,_,title,desc in WEEKS)
     home=f'''<p class="intro">从“模型如何表示不确定性”开始，依次走过自回归、GAN、VAE、扩散和多模态基础模型。这是一份可搜索的初学者手册，不是课程官方讲义。</p>
 <div class="home-links"><a href="Assignment/index.html">Assignment · 作业</a><a href="Project/index.html">Project · 项目</a><a href="Tutorials/index.html">Tutorials · 实操</a></div>
-<h2 id="lectures">按讲阅读</h2><ul class="lecture-cards">{cards}</ul>
-<p class="source">本索引覆盖当前本地可核实的 Lecture 1–10（8–9 合讲），不表示 Canvas 全量材料或最终范围已核实。原始课件、记录和提交物保留学校渠道与本地。</p>'''
-    write('index.html',wrap('index.html','生成式人工智能学习手册',home,[('lectures','按讲阅读')]))
+<h2 id="resources">课程资源与复习</h2>
+<ul><li><a href="Tutorials/index.html#exam-review">样卷复习</a> · 按题型回到相关讲次，练习怎样把条件概率合成一个结果。</li>
+<li><a href="Project/index.html#paper-presentation">第 11–13 周小组论文展示</a> · 查看讲解时长和问答安排，练习怎样用论文里的结果支持一句结论。</li></ul>
+<h2 id="lectures">按讲阅读</h2><p><a href="{CANVAS}/files">Canvas Files（需学校账号）</a> 中的讲次课件已核对，覆盖第 1–10 讲。下方将第 8、9 讲合在同一入口。第 11–13 周用于小组论文展示。</p>
+<ul class="lecture-cards">{cards}</ul>'''
+    write('index.html',wrap('index.html','生成式人工智能学习手册',home,[('resources','课程资源与复习'),('lectures','按讲阅读')]))
     for section in ['Assignment','Project','Tutorials']:
         config=json.loads((ROOT/section/'page.json').read_text())
-        write(f'{section}/index.html',wrap(f'{section}/index.html',config['title'],config['body']))
-        index.append(dict(title=config['title'],url=f'{section}/index.html',group='课程资源',text=plain(config['body'])))
+        path = f'{section}/index.html'
+        body = config['body']
+        anchors = []
+        index.append(dict(title=config['title'],url=path,group='课程资源',text=plain(body)))
+        for guide in config.get('sections', []):
+            anchor, title = guide['id'], guide['title']
+            paragraphs = '\n'.join(guide['html'])
+            anchors.append((anchor, title))
+            body += f'\n<h2 id="{esc(anchor)}">{esc(title)}</h2>\n{paragraphs}'
+            index.append(dict(title=title, url=f'{path}#{anchor}', group='课程资源',
+                              aliases=guide.get('aliases', ''), text=plain(paragraphs)))
+        write(path, wrap(path, config['title'], body, anchors))
     (ROOT/'assets/search.js').write_text('window.CS5494_SEARCH = '+json.dumps(index,ensure_ascii=False)+';\n')
     print(json.dumps(audit,ensure_ascii=False,indent=2))
 if __name__=='__main__':

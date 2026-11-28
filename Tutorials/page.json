@@ -1,4 +1,19 @@
 {
   "title": "Tutorials（实操）",
-  "body": "<p class=\"intro\">先读原笔记的自拟练习再在自己环境操作。<a href=\"https://canvas.cityu.edu.hk/courses/70599/files\">Canvas 原教程文件</a>需学校账号；本站不转载课程 Notebook。</p><ol><li><a href=\"../Lecture/04/index.html\">Lecture 4：KV Cache</a> · 对比逐词生成时重复保存与不保存 K/V。</li><li><a href=\"../Lecture/05/chapters/03-tutorial.html\">Lecture 5：GAN</a> · 跟随批次大小、输出形状和梯度流。</li><li><a href=\"../Lecture/06/chapters/05-tutorial.html\">Lecture 6：AE / VAE</a> · 解释重建项与 KL 的分工。</li><li><a href=\"../Lecture/07/chapters/04-stable-diffusion.html\">Lecture 7：Stable Diffusion</a> · 保持输入和种子给出对照。</li><li><a href=\"../Lecture/10/index.html#clip-loss\">Lecture 10：图文排序</a> · 手算两行两列，说明为什么训练需两个方向。</li></ol><p class=\"source\">前四项对应本地已经存在的课程 Tutorial，最后一项为原创复习练习，不是官方作业。完整 Canvas 清单待核实。</p>"
+  "body": "<p class=\"intro\">先读原笔记的自拟练习再在自己环境操作。<a href=\"https://canvas.cityu.edu.hk/courses/70599/files\">Canvas 原教程文件</a>需学校账号；本站不转载课程 Notebook。</p><ol><li><a href=\"../Lecture/04/index.html\">Lecture 4：KV Cache</a> · 对比逐词生成时重复保存与不保存 K/V。</li><li><a href=\"../Lecture/05/chapters/03-tutorial.html\">Lecture 5：GAN</a> · 跟随批次大小、输出形状和梯度流。</li><li><a href=\"../Lecture/06/chapters/05-tutorial.html\">Lecture 6：AE / VAE</a> · 解释重建项与 KL 的分工。</li><li><a href=\"../Lecture/07/chapters/04-stable-diffusion.html\">Lecture 7：Stable Diffusion</a> · 保持输入和种子给出对照。</li><li><a href=\"../Lecture/10/index.html#clip-loss\">Lecture 10：图文排序</a> · 手算两行两列，说明为什么训练需两个方向。</li></ol><p class=\"source\">前四项对应课程 Tutorial，图文排序是手册的原创练习。</p>",
+  "sections": [
+    {
+      "id": "exam-review",
+      "title": "Sample Exam（样卷复习）",
+      "aliases": "考试复习 模拟卷 exam revision CS5494-exam-sample",
+      "html": [
+        "<p>这份样卷可以用来练习概念辨析、概率计算，以及如何用阅读材料支持自己的判断。登录 <a href=\"https://canvas.cityu.edu.hk/courses/70599/files\">Canvas Files</a> 后按文件名 <cite>CS5494-exam-sample.pdf</cite> 查阅。当前考试范围与作答要求以当期课程公告为准。</p>",
+        "<ul><li><strong>概念辨析与选择（PDF 第 2–3 页）。</strong>先说清模型接收什么、要输出什么，再判断选项。可以从<a href=\"../Lecture/01/index.html#generation\">生成模型</a>、<a href=\"../Lecture/08-09/chapters/02-neural-3d.html#t3d-comparison\">三维表示</a>和<a href=\"../Lecture/10/index.html#clip-loss\">图文对比学习</a>各选一个例子练习。</li><li><strong>图上的概率推理（第 3 页）。</strong>在<a href=\"../Lecture/02/index.html#p2-bn-chapter\">贝叶斯网络</a>里，先找出每个节点的直接父节点，就知道该查哪一行条件概率。再练习<a href=\"../Lecture/02/index.html#p2-bn-economy\">数自由参数</a>和<a href=\"../Lecture/02/index.html#p2-bn-computation\">计算一组取值同时出现的概率</a>。</li><li><strong>阅读与迁移（第 4–5 页）。</strong>把材料中的一个可观察现象写在纸上，再写一种可能产生它的机制。用<a href=\"../Lecture/07/chapters/03-reverse.html#inference\">训练与推理</a>检查自己的解释，标出哪一步还需要训练记录或对照实验才能验证。</li></ul>",
+        "<p><strong>原创示例 · 洒水后路面会湿吗？</strong>假设在无雨的日子里，洒水程序启动的概率为 20%。启动时路面有 85% 的概率是湿的，未启动时也有 5% 的概率是湿的。随机选一个无雨日，只知道天气，还不知道程序有没有启动。</p>",
+        "<p>想象有 100 个这样的日子，平均约 20 天启动，其中约 17 天路湿。其余约 80 天没有启动，其中约 4 天路湿。这两种情况互不重叠，可以相加，所以路湿的概率是 21%。按每种未知状态出现的概率加权，再把各条路径相加，这一步叫<strong>边缘化</strong>。</p>",
+        "<p class=\"source\">学习重要性 ★★★★☆ · 4/5。当某个变量的取值未知时，仍然可以把它的各种可能算进去，求出结果出现的概率。</p>",
+        "<details class=\"answer\"><summary>自查 · 已知当天无雨且路湿，程序启动的概率是多少？</summary><p>现在只看路湿的日子。按前面的比例，每 21 个路湿的无雨日中，平均约有 17 个启动了程序。因此所求概率约为 81%（17 ÷ 21）。条件换了，分母也要换。</p></details>"
+      ]
+    }
+  ]
 }
