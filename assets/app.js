@@ -35,7 +35,7 @@
     results.replaceChildren();
     if (!needle) { status.textContent='输入后开始搜索'; return; }
     const chapters = (window.CS5494_SEARCH || []).map(item => {
-      const head = tidy(item.title), body = tidy(item.text);
+      const head = tidy(item.title), body = tidy((item.aliases || "")+" "+item.text);
       const score = words.every(w=>head.includes(w)||body.includes(w)) ?
         (head.includes(needle)?50:0)+words.reduce((n,w)=>n+(head.includes(w)?8:1),0) : 0;
       return {item,score};

@@ -1,7 +1,6 @@
 """Build the static CS5494 handbook from private local textbook exports."""
 import argparse, html, json, re, posixpath
 from hashlib import sha256
-from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 ROOT=Path(__file__).resolve().parents[1]
@@ -138,10 +137,13 @@ def build(course):
         for position,(path,f,title,body) in enumerate(compiled):
             body=clean(body,f,mapping,path,audit)
             anchors=[]
-            for i,h in enumerate(HEADING.finditer(body)):
+            for h in HEADING.finditer(body):
                 key=h[2];term=plain(h[3]);anchors.append((key,term))
             for (h,next_h) in zip(list(HEADING.finditer(body)),list(HEADING.finditer(body))[1:]+[None]):
-                index.append({'title':plain(h[3]),'url':path+'#'+h[2],'group':f'Lecture {number}','text':plain(body[h.end():next_h.start() if next_h else len(body)])[:1024]})
+                aliases=re.search(r'data-aliases="([^"]*)"',h[0])
+                index.append({'title':plain(h[3]),'url':path+'#'+h[2],'group':f'Lecture {number}',
+                              'aliases':html.unescape(aliases[1]).replace('|',' ') if aliases else '',
+                              'text':plain(body[h.end():next_h.start() if next_h else len(body)])})
             cards=series.format(*(relative(path,p) for p,*_ in compiled))
             nav=f'<details class="chapters"><summary>Lecture {number} · 本讲章节</summary><ol>{cards}</ol></details>' if len(compiled)>1 else ''
             neighbors=[]
