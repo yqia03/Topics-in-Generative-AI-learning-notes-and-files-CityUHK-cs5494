@@ -161,7 +161,8 @@ def build(course):
 <div class="home-links"><a href="Assignment/index.html">Assignment · 作业</a><a href="Project/index.html">Project · 项目</a><a href="Tutorials/index.html">Tutorials · 实操</a></div>
 <h2 id="resources">课程资源与复习</h2>
 <ul><li><a href="Tutorials/index.html#exam-review">样卷复习</a> · 按题型回到相关讲次，练习怎样把条件概率合成一个结果。</li>
-<li><a href="Project/index.html#paper-presentation">第 11–13 周小组论文展示</a> · 查看讲解时长和问答安排，练习怎样用论文里的结果支持一句结论。</li></ul>
+<li><a href="Project/index.html#paper-presentation">第 11–13 周小组论文展示</a> · 查看讲解时长和问答安排，练习怎样用论文里的结果支持一句结论。</li>
+<li><a href="Project/index.html#paper-presentation">公开作品：QLoRA 论文讲解</a> · 用动画看低秩适配与 4-bit 量化。</li></ul>
 <h2 id="lectures">按讲阅读</h2><p><a href="{CANVAS}/files">Canvas Files（需学校账号）</a> 中的讲次课件已核对，覆盖第 1–10 讲。下方将第 8、9 讲合在同一入口。第 11–13 周用于小组论文展示。</p>
 <ul class="lecture-cards">{cards}</ul>'''
     write('index.html',wrap('index.html','生成式人工智能学习手册',home,[('resources','课程资源与复习'),('lectures','按讲阅读')]))

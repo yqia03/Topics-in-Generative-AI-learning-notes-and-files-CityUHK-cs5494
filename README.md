@@ -13,6 +13,8 @@ Canvas Files 的讲次课件覆盖第 1–10 讲。手册合并展示第 8、9 �
 | [Project](Project/) | 小组论文展示安排、结果表讲解示例与可复现实验检查点。 |
 | [Tutorials](Tutorials/) | KV cache、GAN、AE/VAE、潜空间扩散与 CLIP 的练习导航，以及样卷复习指南。 |
 
+**公开作品：QLoRA 论文讲解**。用动画解释低秩适配与 4-bit 量化。[观看讲解](https://yqia03.github.io/qlora-paper-presentation/) · [GitHub 仓库](https://github.com/yqia03/qlora-paper-presentation)
+
 可直接打开仓库根目录的 `index.html` 离线阅读。课程和章节目录、跨讲搜索、主题和阅读进度均可在本地使用。样卷用于熟悉题型，当前考试要求请查阅课程公告。
 
 公开版保留原创讲解和可公开引用的论文链接。课堂原文件、原图、转录和 Notebook 原代码未转载，需学校账号的材料请从 Canvas 查阅。见 [第三方资料说明](THIRD_PARTY_NOTICES.md)。
