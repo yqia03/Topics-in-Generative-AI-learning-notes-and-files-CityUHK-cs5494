@@ -41,3 +41,5 @@ body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-se
 .lesson-content code,.lesson-content pre{background:var(--code)}
 .lesson-content p code,.lesson-content td code,.lesson-content li code{overflow-wrap:anywhere;white-space:break-spaces}
 .lesson-content .textbook-body,.lesson-content article,.lesson-content section{min-width:0}
+.lesson-content .prerequisite{background:var(--accent-soft)}
+.lesson-content .worked-example,.lesson-content .callout.misconception{border-color:var(--line)}
