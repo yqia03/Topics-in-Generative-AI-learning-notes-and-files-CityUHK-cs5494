@@ -145,6 +145,16 @@ def _link(path,ref,anchor=''):
     return rel+'#'+ref+anchor
 
 def _reference_html(fragment,path):
+    # Archive-processing notes do not help a reader find a source or learn a concept.
+    workflow_starts = (
+        '重复架构页、目录页、致谢页已合并',
+        'ZIP 的5个成员与根目录相应文件逐字节哈希一致',
+        '来源：本次资料递归清单与逐页/逐行阅读记录',
+        '正文保持可离线阅读；外部论文链接供核验',
+    )
+    fragment=re.sub(r'<p(?:\s[^>]*)?>.*?</p>',
+                    lambda m: '' if plain(m[0]).strip().startswith(workflow_starts) else m[0],
+                    fragment,flags=re.S)
     # Keep existing attribution links navigable after moving them out by one directory.
     def rebase(m):
         href=unescape(m[2]); parsed=urlsplit(href)
@@ -199,8 +209,9 @@ def extract(path,body,extra=()):
             changes.append((node.start,node.end,''))
         # Repeated omission/write-process notices do not belong in the published references.
         if not tx or re.match(r'^(本地图示未转载|课程 Notebook 原代码未转载|解释性前置补充，仅展开本块)',tx): continue
-        if not items or items[-1]!=(heard,raw):
-            items.append((heard,_reference_html(raw,path)))
+        reference=_reference_html(raw,path)
+        if reference and (not items or items[-1]!=(heard,reference)):
+            items.append((heard,reference))
     body=replace_ranges(body,changes)
     body=body.replace('Review and Source Coverage（复盘与资料覆盖）','Review（复盘）')
     slug=chapter_reference_id(path)
@@ -239,6 +250,11 @@ _SECONDARY = {
  ],
  '07/index.html': [
     ('转录开头 T011–T020 提到数学密集部分可能不纳入期末的课堂安排；这只是该次课堂口头信息，具体考核仍需查课程正式通知。本书仍完整解释课件推导。','考核范围以当期正式课程通知为准。'),
+ ],
+ '07/chapters/02-forward.html': [
+    ('这就是课件“Adding Gaussian noise ⇔ sampling”的含义：固定输入再加随机数，等价于从一个平移后的分布抽样，不是每一次都恰好抽到均值。','所以，给固定输入加高斯噪声，等价于从平移后的高斯分布抽样。均值是抽样的中心，不是每次抽到的值。'),
+    ('不能模拟课件中的逐像素噪声。','不能产生每个像素独立变化的噪声。'),
+    ('二者要分开，不能把课件示意参数写成原论文配置。','前一组参数用于说明线性增加，后一组是实验配置。'),
  ],
  '08-09/chapters/02-neural-3d.html': [
     ('转录中“average pooling”不能作为该论文实现的结论','这里求最大值，不是平均值'),

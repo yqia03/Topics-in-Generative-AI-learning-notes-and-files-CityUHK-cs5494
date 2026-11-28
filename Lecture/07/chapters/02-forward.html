@@ -24,9 +24,9 @@
 <h3 id="gaussian" data-aliases="Gaussian noise|高斯噪声">What Is Noise?（什么是噪声）</h3>
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：必须分清随机分布、一次抽出的噪声值及带噪图像，才能读懂前向公式和训练标签。</span></div>
 <p>Gaussian noise（高斯噪声）不是一张固定的“雪花图”。它是按高斯规律随机抽出的数。标准高斯记作 𝒩(0,1)：0 是均值，即分布中心；1 是方差，描述围绕中心的波动规模。标准差是方差的平方根。一次抽样可能得 0.5，下一次可能得 −1.2。</p>
-<p>若固定亮度 x₀=0.8，再加一个均值为 0 的噪声 Z，结果 Y=0.8+Z。因为所有抽出的噪声都向右平移 0.8，Y 服从以 0.8 为中心、方差与 Z 相同的高斯分布。这就是课件“Adding Gaussian noise ⇔ sampling”的含义：固定输入再加随机数，等价于从一个平移后的分布抽样，不是每一次都恰好抽到均值。</p>
+<p>若固定亮度 x₀=0.8，再加一个均值为 0 的噪声 Z，结果 Y=0.8+Z。因为所有抽出的噪声都向右平移 0.8，Y 服从以 0.8 为中心、方差与 Z 相同的高斯分布。所以，给固定输入加高斯噪声，等价于从平移后的高斯分布抽样。均值是抽样的中心，不是每次抽到的值。</p>
 <details class="prerequisite"><summary>基础补充：Variance and Covariance（方差与协方差）</summary><h4>Variance and Covariance（方差与协方差）</h4><div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：前置补充：平方根系数的来源需要方差缩放规则。</span></div><p>若随机变量 Z 方差为 v，cZ 的方差为 c²v，因为每个偏差乘 c 后，其平方乘 c²。独立随机变量相加时方差相加；若不独立，还要考虑协方差。多维记号 𝒩(0,I) 中 I 是 Identity matrix（单位矩阵）：各坐标方差为 1、不同坐标协方差为 0；对多元高斯而言这也给出坐标独立性。</p></details>
-<p>图像的每个通道值都抽一个独立噪声。256×256 灰度图需要 65,536 个数；RGB 图还要乘以 3。不是抽一个随机数后加到全图每个像素，否则只是整体变亮或变暗，不能模拟课件中的逐像素噪声。</p>
+<p>图像的每个通道值都抽一个独立噪声。256×256 灰度图需要 65,536 个数；RGB 图还要乘以 3。不是抽一个随机数后加到全图每个像素，否则只是整体变亮或变暗，不能产生每个像素独立变化的噪声。</p>
 <p class="memory-cue">记忆线索：𝒩 是抽签规则，ε 是抽出的整组数字，xₜ 是用这些数字处理后的图像。</p>
 <div class="checkpoint"><p>理解检查：标准差为 0.2 的独立噪声分别加到两个相同像素上，它们得到的新亮度一定相同吗？</p><details class="answer"><summary>查看解析</summary><p>不一定。相同分布不表示相同样本。两个噪声值独立抽样，得到的结果通常不同；它们只共享中心与波动规律。</p></details></div>
 
@@ -70,7 +70,7 @@
 <p>若每步固定 β，旧信号系数为 (√(1−β))ᵀ，累计噪声方差是 β[1+(1−β)+⋯+(1−β)ᵀ⁻¹]=1−(1−β)ᵀ。这是等比级数的和：每次旧噪声也被后续步骤缩小。只要 β 在 0 与 1 之间，T 充分大时，旧信号趋近 0，噪声方差趋近 1：</p>
 <div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi>q</mi><mrow><mo>(</mo><mrow><msub><mi>x</mi><mi>T</mi></msub><mo>|</mo><msub><mi>x</mi><mi>0</mi></msub></mrow><mo>)</mo></mrow></mrow><mo>=</mo><mrow><mi>𝒩</mi><mrow><mo>(</mo><mrow><mrow><msup><msqrt><mrow><mn>1</mn><mo>−</mo><mi>β</mi></mrow></msqrt><mn>T</mn></msup><msub><mi>x</mi><mi>0</mi></msub></mrow><mo>,</mo><mrow><mrow><mo>(</mo><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>−</mo><mi>β</mi></mrow><mo>)</mo></mrow><mn>T</mn></msup></mrow><mo>)</mo></mrow><mi>I</mi></mrow></mrow><mo>)</mo></mrow></mrow></mrow></math></div>
 <p>这说明终点<strong>接近</strong>标准高斯，而不是有限步后原图项严格消失。若 ᾱ<sub>T</sub> 仍很大，终点还残留明显信号，不能直接假定标准高斯是准确的终点。</p>
-<p>Linear schedule（线性日程）使 βₜ 随步骤线性变化，但 ᾱₜ 是一长串乘积，通常不是线性曲线。这里用 β₁=0.0001、β<sub>T</sub>=0.1 说明线性增加；原 DDPM 实验使用 1,000 步、从 10⁻⁴ 增至 0.02。二者要分开，不能把课件示意参数写成原论文配置。</p>
+<p>Linear schedule（线性日程）使 βₜ 随步骤线性变化，但 ᾱₜ 是一长串乘积，通常不是线性曲线。这里用 β₁=0.0001、β<sub>T</sub>=0.1 说明线性增加；原 DDPM 实验使用 1,000 步、从 10⁻⁴ 增至 0.02。前一组参数用于说明线性增加，后一组是实验配置。</p>
 
 <p>图中后半段若 ᾱₜ 已很小，不同步骤的图像可能都近似噪声。Cosine schedule（余弦日程）调整累计信号衰减方式；本课只要求读懂曲线，不能从这张示意比较推断任何数据集上余弦都必胜。还可用 Signal-to-noise ratio（信噪比，SNR）比较两项方差：</p>
 <div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>SNR</mtext><mo>=</mo><mfrac><msub><mover><mi>α</mi><mo>¯</mo></mover><mi>t</mi></msub><mrow><mn>1</mn><mo>−</mo><msub><mover><mi>α</mi><mo>¯</mo></mover><mi>t</mi></msub></mrow></mfrac></mrow></math></div>
