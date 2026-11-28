@@ -29,7 +29,7 @@ def transform(root,code,asset_dir):
  home=root/'index.html'
  if code=='5495': lessons=sorted(root.glob('chapters/[0-9][0-9].html'))
  else: lessons=sorted(root.glob('Lecture/[0-9]*/index.html'))
- pages=sorted({home,*lessons,*root.glob('Lecture/[0-9]*/chapters/*.html'),*[root/f'{n}/index.html' for n in ('Lecture','Project','Tutorials','Assignment')]})
+ pages=sorted({home,*lessons,*root.glob('Lecture/[0-9]*/chapters/*.html'),*[root/f'{n}/index.html' for n in ('Lecture','Project','Tutorials','Assignment','References')]})
  pages=[p for p in pages if p.exists()]
  labels={}
  for p in lessons:

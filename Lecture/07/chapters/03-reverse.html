@@ -18,9 +18,9 @@
 <noscript><details><summary>课程导航</summary><ol><li><a href="../../01/index.html">01 · Perception and Generation（感知与生成）</a></li><li><a href="../../02/index.html">02 · Probability Distributions（概率分布基础）</a></li><li><a href="../../03/index.html">03 · Autoregressive Models（自回归模型）</a></li><li><a href="../../04/index.html">04 · Large Language Model Foundations（大语言模型基础）</a></li><li><a href="../../05/index.html">05 · Generative Adversarial Networks（生成对抗网络）</a></li><li><a href="../../06/index.html">06 · Variational Autoencoders（变分自编码器）</a></li><li><a href="../index.html">07 · Diffusion Models（扩散模型）</a></li><li><a href="../../08-09/index.html">08-09 · 3D Vision and AI Agents（三维视觉与智能体）</a></li><li><a href="../../10/index.html">10 · Large Foundation Models: VLM &amp; VLA（大型基础模型）</a></li></ol></details></noscript>
 <main id="main" class="reading lesson-content"><p class="badge">CITYUHK · TOPICS IN GENERATIVE AI</p><h1 id="page-title">Reverse Process, Training &amp; Inference（反向过程、训练与推理）</h1>
 <aside class="progress"><progress id="progress" value="0" max="100" aria-label="阅读进度"></progress><span id="progress-label">0%</span><button id="resume" hidden>继续上次位置</button></aside>
-<p class="intro">从加噪、去噪训练到潜空间扩散。</p><p class="source">获准分享的课件见手册首页；课堂转录和私人提交未公开。<a href="https://canvas.cityu.edu.hk/courses/70599/files">Canvas 课程资料</a>（需学校账号）。</p><details class="chapters"><summary>Lecture 07 · 本讲章节</summary><ol><li><a href="../index.html">Diffusion Models（扩散模型）</a></li><li><a href="02-forward.html">Forward Process（前向过程）</a></li><li><a href="03-reverse.html">Reverse Process, Training &amp; Inference（反向过程、训练与推理）</a></li><li><a href="04-stable-diffusion.html">Stable Diffusion Tutorial（稳定扩散教程）</a></li></ol></details><article class="textbook-body">
+<p class="intro">从加噪、去噪训练到潜空间扩散。</p><details class="chapters"><summary>Lecture 07 · 本讲章节</summary><ol><li><a href="../index.html">Diffusion Models（扩散模型）</a></li><li><a href="02-forward.html">Forward Process（前向过程）</a></li><li><a href="03-reverse.html">Reverse Process, Training &amp; Inference（反向过程、训练与推理）</a></li><li><a href="04-stable-diffusion.html">Stable Diffusion Tutorial（稳定扩散教程）</a></li></ol></details><article class="textbook-body">
 <h2 id="reverse">Reverse Process（反向过程）</h2>
-<p class="chapter-guide">本章是课件推导最密集处。我们先明确困难，再证明训练目标可计算，最后把均值预测改写成噪声预测。数学过程直接展开；可以先沿数值例子理解，再回看符号。</p>
+<p class="chapter-guide">先解释为什么从带噪状态反推不容易，再区分训练时可算的条件后验和生成时要近似的反向分布。随后把训练均值改写成预测噪声。</p>
 <h3 id="unknown-reverse" data-aliases="reverse conditionals|反向条件分布">Why Reverse Conditionals Are Unknown（反向条件为什么未知）</h3>
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：区分 q(xₜ₋₁|xₜ) 与 q(xₜ₋₁|xₜ,x₀)，才能理解为什么训练有监督标签而生成时仍需模型。</span></div>
 <p>已知原像素后加噪很容易；看到一个灰色像素，却可能是黑色被加亮，也可能是白色被压暗。Forward conditional（前向条件分布）q(xₜ|xₜ₋₁) 已定义，不能直接把条件两边交换就得到反向分布。Bayes’ rule（贝叶斯规则）要求：</p>
@@ -30,7 +30,7 @@
 <p>神经网络定义一个可学习近似 p<sub>θ</sub>(xₜ₋₁|xₜ)，θ 是所有可训练权重。它在生成时只接收当前带噪状态与时间步。与之不同，<strong>训练时还知道那张干净 x₀</strong>，因此 q(xₜ₋₁|xₜ,x₀) 可以解析计算。后者是训练的参照，不是要求生成时偷看一张未知原图。</p>
 <p class="memory-cue">记忆线索：看带噪图猜来源很难；训练时知道干净答案，就能算一个条件更充分的参照。</p>
 <div class="checkpoint"><p>理解检查：已能算 q(xₜ₋₁|xₜ,x₀)，为什么不能直接用它生成全新图片？</p><details class="answer"><summary>查看解析</summary><p>它需要 x₀，而生成要得到的恰是未知 x₀。网络学习只给 xₜ 和 t 也能工作的近似规则。训练额外知道 x₀ 用于计算监督目标，不代表生成输入包含 x₀。</p></details></div>
-<p class="source">来源：CS5494-week7.pdf，第 27–30、35、39 页；转录 T1005–T1104、T1329–T1357。第 35、39 页“未知”表述仅作为提出问题的教学过渡，第 36–38 页已给出条件于 x₀ 的闭式结果。</p>
+
 <h3 id="elbo" data-aliases="ELBO|Jensen inequality|证据下界">Evidence Lower Bound（证据下界）</h3>
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：它连接“提高真实图像的概率”与“拟合每一步反向条件分布”，说明去噪损失为何有依据。</span></div>
 <p>生成先抽 x<sub>T</sub>，再逆向逐步抽到 x₀，因此模型的联合分布写成：</p>
@@ -49,7 +49,7 @@
 <p>KL divergence（KL 散度）定义为 D<sub>KL</sub>(q‖p)=𝔼<sub>q</sub>[log(q/p)]，所以 ELBO 中出现负 KL。最大化 ℒ 等价于最小化负 ELBO；反号后，上式变成“重建负 log 概率 + 末端 KL + 中间 KL 之和”。固定前向日程及先验时，末端 KL 不含 θ，可在优化 θ 时省略。重建项通常含 θ，不能因为只有一项就普遍声称可忽略；后面使用简化损失是一项具体建模选择，不是将严格 ELBO 任意删项。</p>
 <p class="memory-cue">记忆线索：对数下界把整条生成路径拆成小步比较；负号决定“最大下界”对应“最小散度”。</p>
 <div class="checkpoint"><p>理解检查：某项数值很大但不含 θ，删除它会改变关于 θ 的梯度吗？重建项是否也必然能删？</p><details class="answer"><summary>查看解析</summary><p>常数对 θ 的导数为零，删除不改变梯度；但会改变报告的目标数值。重建项一般依赖 θ，不能用相同理由删除。是否使用另一种简化训练目标必须明确说明。</p></details></div>
-<p class="source">来源：CS5494-week7.pdf，第 31–34、38、40 页；转录 T1105–T1316、T1569–T1588。符号与重建项边界核验：<a href="https://arxiv.org/html/2006.11239v2" rel="noopener noreferrer">DDPM 原论文，式 (3)–(5)、§3.3–3.4</a>。</p>
+
 <h3 id="posterior" data-aliases="posterior|complete the square|配方|后验">Tractable Posterior（可计算的训练后验）</h3>
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：这是把真实反向分布的困难转成可获得监督目标的关键桥梁，也是本讲最长推导的结论。</span></div>
 <p>固定训练图 x₀ 及其带噪样本 xₜ。条件贝叶斯给出：</p>
@@ -68,10 +68,10 @@
 <div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>β̃</mi><mi>t</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><msub><mover><mi>α</mi><mo>¯</mo></mover><mi>t−1</mi></msub></mrow><mrow><mn>1</mn><mo>−</mo><msub><mover><mi>α</mi><mo>¯</mo></mover><mi>t</mi></msub></mrow></mfrac><msub><mi>β</mi><mi>t</mi></msub></mrow></math></div>
 <p>均值 μ̃ₜ 把干净图像与当前观测按确定系数组合；方差 β̃ₜ 只与日程有关。以上用于 t≥2。t=1 时已知 x₀，q(x₀|x₁,x₀) 集中在给定点，形式方差退化为 0；不能把它代入含 1/β̃ₜ 的普通高斯 KL 当作没有问题。ELBO 把 t=1 单独列为重建项，正好处理这个边界。</p>
 <div class="worked-example"><p class="callout-title">教学示例：算出一份后验监督目标</p><p>继续 β₁=0.1、β₂=0.2，则 ᾱ₁=0.9、ᾱ₂=0.72。t=2 时，x₀ 系数是 √0.9×0.2/0.28≈0.6776；x₂ 系数是 √0.8×0.1/0.28≈0.3194。若训练图 x₀=0.8、观测 x₂=0.4，均值按未舍入系数计算约为 0.6699（可用 0.6776×0.8+0.3194×0.4 粗核）。方差 β̃₂=(0.1/0.28)×0.2≈0.07143。因此训练可拿 𝒩(0.6699,0.07143) 作为这一对输入的参照，而生成时无法直接求出这份均值，因为没有真实 x₀。</p></div>
-<div class="callout"><p>课件第 36–38 页分母中的高斯方差一度写为 1−ᾱₜ₋₁，应为 1−ᾱₜ；转录 T1423–T1435 也指出了这个下标问题。这里由 q(xₜ|x₀) 的闭式公式及以上独立配方核验，不直接照抄截图。课件中 ELOB 拼写统一为 ELBO。</p></div>
+<div class="callout"><p>示例中分母中的高斯方差一度写为 1−ᾱₜ₋₁，应为 1−ᾱₜ；转录 T1423–T1435 也指出了这个下标问题。这里由 q(xₜ|x₀) 的闭式公式及以上独立配方核验，不直接照抄截图。课件中 ELOB 拼写统一为 ELBO。</p></div>
 <p class="memory-cue">记忆线索：训练的 x₀ 把候选来源钉住；两个已知高斯一配方，就得到可计算的后验均值和方差。</p>
 <div class="checkpoint"><p>理解检查：μ̃ₜ 依赖哪些图像？β̃ₜ 是否也随某一张图的内容改变？</p><details class="answer"><summary>查看解析</summary><p>μ̃ₜ 依赖 xₜ 与 x₀，也依赖日程。β̃ₜ 在本课固定日程下只依赖时间步；这使网络可先只学习反向均值。</p></details></div>
-<p class="source">来源：CS5494-week7.pdf，第 36–40 页；转录 T1359–T1568。数值例子及 A、B 记法为教学整理，校正可核对 <a href="https://arxiv.org/html/2006.11239v2" rel="noopener noreferrer">原论文式 (6)–(7)</a>。</p>
+
 <h3 id="noise-loss" data-aliases="L2 loss|noise prediction|epsilon|MSE">Noise Prediction and L2 Loss（噪声预测与平方损失）</h3>
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：它把复杂概率推导落为可训练的回归任务，是 DDPM 实际训练的核心。</span></div>
 <p>先令模型反向核也是高斯，协方差固定为 σₜ²I，只学 μ<sub>θ</sub>(xₜ,t)。当两个高斯同方差时，它们的 KL 化为均值距离：</p>
@@ -91,29 +91,29 @@
 <p>Time conditioning（时间条件）不可省：同样的模糊输入可能处在不同噪声等级，网络应知道当前该做多大修正。课件允许用 U-Net 或 ViT 实现网络；这些是架构选择，噪声预测任务本身不等同于某一种架构。</p>
 <p class="memory-cue">记忆线索：自己加的噪声自己知道，把“学反向概率”变成“在不同噪声等级下猜出噪声”。</p>
 <div class="checkpoint"><p>理解检查：训练一次是否必须先完整跑 T 次前向，再完整反向 T 次，才能算梯度？</p><details class="answer"><summary>查看解析</summary><p>不需要。抽一个 t，用闭式公式直接构造 xₜ，网络预测一次噪声就能形成一个随机损失样本。很多这样的更新覆盖不同数据与时间步。生成才通常需要按采样器依次更新多个状态。</p></details></div>
-<p class="source">来源：CS5494-week7.pdf，第 40–45 页；转录 T1589–T1659。KL 的逐项证明、两坐标示例为教学补充。</p>
+
 <h3 id="inference" data-aliases="sampling|unconditional generation|inference">Training & Inference（训练与推理）</h3>
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：必须区分训练中的已知原图与噪声标签，以及生成时从纯噪声出发的循环。</span></div>
 <p>训练完固定 θ 后，先从标准高斯抽 x<sub>T</sub>，再按 t=T、T−1、…、1 逆向进行。每一步先预测 ε<sub>θ</sub>(xₜ,t)，用上面的公式算 μ<sub>θ</sub>，然后采样：</p>
 <div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>x</mi><mi>t−1</mi></msub><mo>=</mo><msub><mi>μ</mi><mi>θ</mi></msub><mrow><mo>(</mo><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><mi>t</mi></mrow><mo>)</mo></mrow><mo>+</mo><msub><mi>σ</mi><mi>t</mi></msub><mi>z</mi><mo>,</mo><mi>z</mi><mo>∼</mo><mrow><mi>𝒩</mi><mrow><mo>(</mo><mrow><mn>0</mn><mo>,</mo><mi>I</mi></mrow><mo>)</mo></mrow></mrow></mrow></math></div>
 <p>这里 z 是反向这一小步新抽的噪声，并不是训练时的 ε。DDPM 原始采样算法在 t&gt;1 时抽 z，在 t=1 时令 z=0，不在最后一步额外加入随机噪声。去噪不只是“直接做 xₜ−ε<sub>θ</sub>”：它有日程系数，也通常含新的随机项。</p>
 <div class="worked-example"><p class="callout-title">教学示例：算一个反向更新</p><p>取 αₜ=0.8、βₜ=0.2、ᾱₜ=0.72，当前 xₜ=0.4，网络预测 ε<sub>θ</sub>=−0.5。先算 βₜ/√(1−ᾱₜ)=0.2/√0.28≈0.3780；括号中为 0.4−0.3780×(−0.5)=0.5890；再除 √0.8，μ<sub>θ</sub>≈0.6585。若采用 σₜ²=β̃ₜ≈0.07143，本步抽 z=0.2，则加上 √0.07143×0.2≈0.05345，使用未舍入数值计算得到 xₜ₋₁≈0.7120。这个数是一次样本，并不是后验均值本身。</p></div>
-<p class="source">本地图示未转载。请结合上下文或在 Canvas 查阅原课件。</p>
+
 <p>Unconditional generation（无条件生成）仅从随机噪声与时间出发，没有提示词要求必须画猫或车，输出类别由学得分布与随机性决定。Conditional generation（条件生成）再提供文本等额外信号；下一章 tutorial 使用文本条件。增加推理步数通常增加计算，但“步数更多必定更好”不是定理，效果还取决于模型、采样器及其配置。训练的 T 与推理调用中的步数也不必相等；减少步数要采用兼容的更新日程，不能随意删去原 DDPM 更新并保持原系数不变。</p>
 <p class="memory-cue">记忆线索：训练是“造一道带答案的去噪题”；生成是“从噪声开始，反复用同一个已训练网络和采样规则更新”。</p>
 <div class="checkpoint"><p>理解检查：推理第 10 步后是否要重新训练一个第 9 步网络？</p><details class="answer"><summary>查看解析</summary><p>不需要。课件采用共享参数的噪声条件网络，时间 t 作为输入告诉它当前噪声等级。不同步骤调用同一个 θ，更新的是当前样本。</p></details></div>
-<p class="source">来源：CS5494-week7.pdf，第 44–47 页；转录 T1660–T1727。采样终步和噪声项核验：<a href="https://arxiv.org/html/2006.11239v2" rel="noopener noreferrer">DDPM 原论文 Algorithm 2</a>。</p>
+
 <p class="chapter-bridge">到这里已经能解释“噪声输入、噪声输出”的网络为什么会生成图像。下一章把文本编码器、潜变量自动编码器和采样器接起来，逐步阅读资料中的 Stable Diffusion 教程。</p>
 
 
 <section class="case-review" aria-labelledby="learning-checkpoint-case">
 <h2 id="learning-checkpoint-case">Training and Reverse Sampling（训练与反向采样）</h2>
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span> <span>理由：它避免把训练时可见的干净样本误当为生成时的输入。</span></div>
-<p>训练有图片 x₀，所以能抽一个真实噪声并造出某时刻版本。模型读带噪图和时刻，预测那次噪声并与参考噪声比较。生成时没有这张干净图，要从噪声出发迭代应用学出的更新。</p>
+<p>训练时有干净图，可注入已知噪声来构造监督。生成时没有那张干净图，从随机噪声起步，逐次使用学到的更新规则。</p>
 <div class="worked-example"><p class="callout-title">教学示例</p><p>教学示意：某个训练步给模型像素 8.6 与 t，实际注入的标准噪声为 1，模型预测 0.7，这一项平方误差是 (1−0.7)²=0.09。生成时没有“正确噪声 1”这一标签；预测会进入调度器定义的更新，不直接把 0.7 从像素上减掉。</p></div>
-<p class="memory-cue"><strong>记忆线索：</strong>有干净图能造带标签的训练例；没有干净图才使用学到的反向步骤。</p>
+<p class="memory-cue"><strong>记忆线索：</strong>训练先造已知噪声作标签，生成时只用模型和反向更新。</p>
 <div class="checkpoint"><p><strong>理解检查：</strong>训练一定要逐个执行从 0 到 t 的所有加噪步骤吗？</p><details class="answer"><summary>查看解析</summary><p>不一定。已知 x₀ 时可根据前向闭式分布抽指定时刻；反向生成通常仍逐步更新。</p></details></div>
-<p class="source">来源定位：<cite>CS5494-week7.pdf</cite>，原资料第 29–46 页。算例或情境为教学补充。</p>
+
 </section>
 </article><nav class="sequence" aria-label="相邻章节"><a href="02-forward.html">上一章：Forward Process（前向过程）</a><a href="04-stable-diffusion.html">下一章：Stable Diffusion Tutorial（稳定扩散教程）</a></nav>
 </main><footer><a href="../../../index.html">课程首页</a> · <a href="https://canvas.cityu.edu.hk/courses/70599">CityUHK Canvas</a> · <a href="https://github.com/yqia03/Topics-in-Generative-AI-learning-notes-and-files-CityUHK-cs5494">GitHub</a></footer>

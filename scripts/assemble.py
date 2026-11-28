@@ -1,6 +1,7 @@
 """Build the static CS5494 handbook from private local textbook exports."""
 import argparse, html, json, re, posixpath
 from unify_ui import transform
+from edit_teaching_prose import lesson_prose, extract, polish_locator_prose
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -108,7 +109,7 @@ def clean(body, source_path, mapping, path,audit):
 def write(path,text):
     output=ROOT/path;output.parent.mkdir(parents=True,exist_ok=True);output.write_text(text,encoding='utf-8')
 def build(course):
-    index=[];audit={'figures_omitted':0,'copied_code_omitted':0,'source_links_replaced':0,'retained_pages':0,'fingerprints_match':0,'fingerprints_total':0,'source_fingerprints_match':0,'source_fingerprints_total':0}
+    references=[]; index=[];audit={'figures_omitted':0,'copied_code_omitted':0,'source_links_replaced':0,'retained_pages':0,'fingerprints_match':0,'fingerprints_total':0,'source_fingerprints_match':0,'source_fingerprints_total':0}
     mapping={};groups=[]
     for number,name,label,desc in WEEKS:
         textbook=course/name/'textbook'
@@ -137,6 +138,13 @@ def build(course):
         series=''.join(f'<li><a href="{{}}">{esc(title)}</a></li>' for _,_,title,_ in compiled)
         for position,(path,f,title,body) in enumerate(compiled):
             body=clean(body,f,mapping,path,audit)
+            body, displaced = lesson_prose(path,body)
+            body, reference, count = extract(path,body,displaced)
+            body, explanatory_sources = polish_locator_prose(path,body)
+            if explanatory_sources:
+                reference=reference.removesuffix('</section>')+'<details><summary>课件对应的例证与说明</summary>'+''.join(explanatory_sources)+'</details></section>'
+            references.append(reference.replace('{title}',esc(title)))
+            audit['relocated_attributions']=audit.get('relocated_attributions',0)+count
             anchors=[]
             for h in HEADING.finditer(body):
                 key=h[2];term=plain(h[3]);anchors.append((key,term))
@@ -154,22 +162,23 @@ def build(course):
                     p,_,t,_=compiled[at]
                     neighbors.append(f'<a href="{relative(path,p)}">{label2}：{esc(t)}</a>')
             foot=f'<nav class="sequence" aria-label="相邻章节">{"".join(neighbors)}</nav>'
-            intro=f'<p class="intro">{esc(desc)}</p><p class="source">获准分享的课件见手册首页；课堂转录和私人提交未公开。<a href="{CANVAS}/files">Canvas 课程资料</a>（需学校账号）。</p>'
+            intro=f'<p class="intro">{esc(desc)}</p>'
             write(path,wrap(path,title,intro+nav+'<article class="textbook-body">'+body+'</article>'+foot,anchors,True))
             audit['retained_pages']+=1
     cards=''.join(f'<li><a href="Lecture/{num}/index.html"><span>LECTURE {num}</span><strong>{esc(title)}</strong><small>{esc(desc)}</small></a></li>' for num,_,title,desc in WEEKS)
-    home=f'''<p class="intro">从“模型如何表示不确定性”开始，依次走过自回归、GAN、VAE、扩散和多模态基础模型。这是一份可搜索的初学者手册，不是课程官方讲义。</p>
+    home=f'''<p class="intro">先学概率分布如何描述多种合理结果，再学自回归、GAN、VAE、扩散和多模态模型怎样生成样本。每讲有完整算例和自查问题。</p>
 <div class="home-links"><a href="Assignment/index.html">Assignment · 作业</a><a href="Project/index.html">Project · 项目</a><a href="Tutorials/index.html">Tutorials · 实操</a></div>
 <h2 id="resources">课程资源与复习</h2>
 <ul><li><a href="Tutorials/index.html#exam-review">样卷复习</a> · 按题型回到相关讲次，练习怎样把条件概率合成一个结果。</li>
 <li><a href="Project/index.html#paper-presentation">第 11–13 周小组论文展示</a> · 查看讲解时长和问答安排，练习怎样用论文里的结果支持一句结论。</li>
 <li><a href="Project/index.html#paper-presentation">公开作品：QLoRA 论文讲解</a> · 用动画看低秩适配与 4-bit 量化。</li></ul>
 <h2 id="course-materials">课件下载</h2>
-<p>以下为经许可分享的课件副本。部分联系方式和权限不明的链接已移除。<a href="Assignment/index.html#assignment-1">作业题面</a>、<a href="Project/index.html#paper-presentation">项目说明</a>和<a href="Tutorials/index.html">实操资料</a>在对应目录。</p>
+<p>下载各讲课件。<a href="Assignment/index.html#assignment-1">作业题面</a>、<a href="Project/index.html#paper-presentation">项目说明</a>和<a href="Tutorials/index.html">实操资料</a>在对应目录。</p>
 <ul><li><a href="Lecture/materials/course-introduction.pdf">课程导读（联系方式页未公开）（PDF）</a></li><li><a href="Lecture/materials/lecture-01.pdf">第 1 讲 · Perception and Generation（PDF）</a></li><li><a href="Lecture/materials/lecture-02.pdf">第 2 讲 · Probability Distributions（PDF）</a></li><li><a href="Lecture/materials/lecture-03.pdf">第 3 讲 · Autoregressive Models（PDF）</a></li><li><a href="Lecture/materials/lecture-04.pdf">第 4 讲 · Large Language Model Foundations（PDF）</a></li><li><a href="Lecture/materials/lecture-05.pdf">第 5 讲 · Generative Adversarial Networks（PDF）</a></li><li><a href="Lecture/materials/lecture-06.pdf">第 6 讲 · Variational Autoencoders（PDF）</a></li><li><a href="Lecture/materials/lecture-07.pdf">第 7 讲 · Diffusion Models（移除访问权限不明的链接页）（PDF）</a></li><li><a href="Lecture/materials/lecture-08-09.pdf">第 8–9 讲 · 3D Vision and AI Agents（PDF）</a></li><li><a href="Lecture/materials/lecture-10.pdf">第 10 讲 · VLM &amp; VLA（PDF）</a></li></ul>
-<h2 id="lectures">按讲阅读</h2><p><a href="{CANVAS}/files">Canvas Files（需学校账号）</a> 中的讲次课件已核对，覆盖第 1–10 讲。下方将第 8、9 讲合在同一入口。第 11–13 周用于小组论文展示。</p>
-<ul class="lecture-cards">{cards}</ul>'''
-    write('index.html',wrap('index.html','生成式人工智能学习手册',home,[('resources','课程资源与复习'),('course-materials','课件下载'),('lectures','按讲阅读')]))
+<h2 id="lectures">按讲阅读</h2><p>第 8、9 讲合读；第 11–13 周是小组论文展示。</p>
+<ul class="lecture-cards">{cards}</ul>
+<h2 id="references">References（参考资料）</h2><p><a href="References/index.html">按讲查找原始课件、论文和资料说明</a>。</p>'''
+    write('index.html',wrap('index.html','生成式人工智能学习手册',home,[('resources','课程资源与复习'),('course-materials','课件下载'),('lectures','按讲阅读'),('references','参考资料')]))
     for section in ['Assignment','Project','Tutorials']:
         config=json.loads((ROOT/section/'page.json').read_text())
         path = f'{section}/index.html'
@@ -183,7 +192,16 @@ def build(course):
             body += f'\n<h2 id="{esc(anchor)}">{esc(title)}</h2>\n{paragraphs}'
             index.append(dict(title=title, url=f'{path}#{anchor}', group='课程资源',
                               aliases=guide.get('aliases', ''), text=plain(paragraphs)))
+        body, reference, count = extract(path,body)
+        if count: references.append(reference.replace('{title}',esc(config['title'])))
         write(path, wrap(path, config['title'], body, anchors))
+    reference_intro=f'''<p class="intro">按章节查课件页码、阅读来源和必要的资料说明。</p>
+    <p><a href="../index.html#course-materials">下载获准分享的课件</a> · <a href="{CANVAS}/files">Canvas 原资料</a>（需学校账号）。课件版权由原权利人保留；共享副本去除了部分个人联系方式与访问链接。</p>'''
+    # Each chapter starts as a heading with its own stable collection of links and citation notes.
+    refs=''.join(references)
+    ref_anchors=[(h[2],plain(h[3])) for h in HEADING.finditer(refs)]
+    write('References/index.html',wrap('References/index.html','References（参考资料）',reference_intro+refs,ref_anchors))
+    index.append(dict(title='References（参考资料）',url='References/index.html',group='课程资源',text='课件 论文 参考来源 阅读范围'))
     (ROOT/'assets/search.js').write_text('window.CS5494_SEARCH = '+json.dumps(index,ensure_ascii=False)+';\n')
     print(json.dumps(audit,ensure_ascii=False,indent=2))
 if __name__=='__main__':

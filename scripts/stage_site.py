@@ -10,7 +10,7 @@ if OUT == ROOT or OUT in ROOT.parents or ROOT in OUT.parents:
 OUT.mkdir(parents=True,exist_ok=True)
 shutil.copyfile(ROOT/'index.html',OUT/'index.html')
 for folder,exts in {
-    'Lecture':{'.html'},'Assignment':{'.html'},'Project':{'.html'},'Tutorials':{'.html'},
+    'Lecture':{'.html'},'Assignment':{'.html'},'Project':{'.html'},'Tutorials':{'.html'},'References':{'.html'},
     'assets':{'.css','.js'},
 }.items():
     for source in (ROOT/folder).rglob('*'):

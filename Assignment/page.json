@@ -1,4 +1,4 @@
 {
   "title": "Assignment（作业）",
-  "body": "<p class=\"intro\">提供已获准分享的题面和学习入口；不公开答案、成绩或个人提交。<a href=\"https://canvas.cityu.edu.hk/courses/70599/assignments\">查看 Canvas 官方作业列表</a>。</p><h2 id=\"assignment-1\">Assignment 1（本地已识别）</h2><p><a href=\"materials/assignment-01-instructions.pdf\">Assignment 1 题面（PDF）</a>。请从 Canvas 核对完整题面、组队要求、提交入口及当前截止时间；本页不替代官方说明。</p><h2 id=\"self-check\">提交前自查</h2><ul><li>把结果整理成“输入条件、方法、可观察输出、局限”四部分。</li><li>单独记下依赖、随机种子和数据划分，避免把调参集当最终测试。</li><li>只在课程授权的渠道交作业，并保留系统回执。</li></ul>"
+  "body": "<p class=\"intro\">下载题面，查看提交前检查清单。<a href=\"https://canvas.cityu.edu.hk/courses/70599/assignments\">查看 Canvas 官方作业列表</a>。</p><h2 id=\"assignment-1\">Assignment 1</h2><p><a href=\"materials/assignment-01-instructions.pdf\">Assignment 1 题面（PDF）</a>。组队、提交入口和截止时间以 Canvas 当前公告为准。</p><h2 id=\"self-check\">提交前自查</h2><ul><li>报告写清四项：输入条件、方法、可观察结果、局限。</li><li>记录依赖、随机种子和数据划分。最终测试不要复用调参集。</li><li>只在课程授权的渠道交作业，并保留系统回执。</li></ul>"
 }
